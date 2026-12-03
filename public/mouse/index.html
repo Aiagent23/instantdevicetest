@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Check mouse buttons, scrolling, click timing and movement events in your browser. See what the browser receives in a live mouse test.">
+<link rel="canonical" href="https://instantdevicetest.com/mouse/">
+    <meta name="theme-color" content="#ffffff">
+    <title>Mouse Test — Hardware Lab</title>
+    <script src="/assets/js/theme.js"></script>
+<script type="module" src="/assets/js/sidebar.js"></script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="module" src="/assets/js/mouse.js"></script>
+    <script type="module" src="/assets/js/flows.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Hardware Lab home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>Hardware <strong>Lab</strong></span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="/#labs">All labs</a>
+          <a class="nav-link" href="/#guides">Guides</a>
+          <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="tool-page wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Mouse test</span>
+      </nav>
+
+      <section class="tool-intro" aria-labelledby="tool-title">
+        <div>
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> MOUSE LAB</p>
+          <h1 id="tool-title">Mouse test</h1>
+          <p class="tool-lede">Press each button, roll the wheel and move around the test area. See the inputs your browser receives.</p>
+        </div>
+        <div class="connection-badge"><i></i><span>Ready for input</span></div>
+      </section>
+
+      <noscript><p class="noscript-note">Enable JavaScript to count button presses and scroll events.</p></noscript>
+      <section class="test-layout" aria-label="Live mouse test">
+        <div class="test-column">
+          <section class="test-panel" aria-labelledby="test-pad-title">
+            <div class="panel-heading">
+              <div><p class="panel-kicker">LIVE TEST AREA</p><h2 id="test-pad-title">Try your mouse here</h2></div>
+              <span class="panel-counter"><span id="total-count">0</span> presses</span>
+            </div>
+
+            <div class="mouse-control-bar" role="group" aria-label="Mouse test controls">
+              <label class="mouse-type-control" for="mouse-type">Mouse type
+                <select id="mouse-type">
+                  <option value="standard">Standard / Office</option>
+                  <option value="gaming">Gaming Mouse</option>
+                  <option value="ergonomic">Vertical / Ergonomic</option>
+                  <option value="trackball">Trackball</option>
+                </select>
+              </label>
+              <button class="button button-secondary gaming-mode-toggle" id="gaming-mode-toggle" type="button" aria-label="Gaming mouse mode" aria-pressed="false">
+                <svg class="gaming-mode-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.25c-4.2 0-7 2.7-7 6.9v3.7c0 4.6 2.8 7.9 7 7.9s7-3.3 7-7.9v-3.7c0-4.2-2.8-6.9-7-6.9Z"/><path d="M12 3.5v7.8m-4.1-2.1h2m4.2 0h2"/><circle cx="16.3" cy="14.4" r=".7" fill="currentColor"/><circle cx="18.1" cy="16.2" r=".7" fill="currentColor"/></svg>
+                <span>Gaming mode</span><span class="control-state" id="gaming-mode-state">Off</span>
+              </button>
+              <button class="button button-secondary navigation-lock-toggle" id="side-navigation-lock" type="button" aria-label="Lock side-button navigation" aria-pressed="false">
+                <span class="navigation-lock-icon" id="navigation-lock-icon" aria-hidden="true">↗</span>
+                <span>Side-button lock <strong id="navigation-lock-state">Off</strong></span>
+              </button>
+              <button class="button button-reset" id="reset-button" type="button"><span aria-hidden="true">↺</span> Reset</button>
+            </div>
+            <div class="mouse-mode-helper" role="status" aria-live="polite">
+              <span class="mouse-type-badge" id="mouse-type-badge">Standard / Office</span>
+              <p id="mouse-mode-note">A clean baseline for left, right and wheel clicks, scrolling, and possible accidental double-clicks.</p>
+            </div>
+
+            <div class="test-pad" id="test-pad" role="group" aria-label="Mouse test area. Press any mouse button, move the pointer, or scroll over this area.">
+              <div class="pad-topline"><span><i></i> LISTENING FOR MOUSE INPUT</span><span id="last-button">No button pressed yet</span></div>
+              <div class="mouse-stage" aria-hidden="true">
+                <div class="side-zones">
+                  <span class="side-zone" data-button="back"><i></i>BACK</span>
+                  <span class="side-zone" data-button="forward"><i></i>FORWARD</span>
+                </div>
+                <div class="mouse-body">
+                  <div class="mouse-face">
+                    <div class="mouse-button-zone mouse-button-primary" data-button="primary"><span>L*</span></div>
+                    <div class="mouse-button-zone mouse-button-secondary" data-button="secondary"><span>R*</span></div>
+                  </div>
+                  <div class="mouse-spine" aria-hidden="true"></div>
+                  <div class="wheel-zone" data-button="middle"><span class="wheel-groove"></span><span class="wheel-label">WHEEL</span></div>
+                </div>
+              </div>
+              <p class="pad-hint">Click inside the pad. *L and R show the usual button positions.</p>
+              <span class="pointer-readout" id="pointer-readout">POINTER —, —</span>
+            </div>
+
+            <div class="button-readings" aria-label="Button press counts">
+              <div class="button-reading" data-button-reading="primary"><span class="reading-mark mark-primary" aria-hidden="true"></span><span>Primary (L*)</span><strong id="count-primary">0</strong></div>
+              <div class="button-reading" data-button-reading="secondary"><span class="reading-mark mark-secondary" aria-hidden="true"></span><span>Secondary (R*)</span><strong id="count-secondary">0</strong></div>
+              <div class="button-reading" data-button-reading="middle"><span class="reading-mark mark-middle" aria-hidden="true"></span><span>Wheel click</span><strong id="count-middle">0</strong></div>
+              <div class="button-reading" data-button-reading="back"><span class="reading-mark mark-back" aria-hidden="true"></span><span>Side back</span><strong id="count-back">0</strong></div>
+              <div class="button-reading" data-button-reading="forward"><span class="reading-mark mark-forward" aria-hidden="true"></span><span>Side forward</span><strong id="count-forward">0</strong></div>
+            </div>
+          </section>
+
+          <section class="event-panel" aria-labelledby="event-title">
+            <div class="event-panel-heading">
+              <div><p class="panel-kicker">RECENT ACTIVITY</p><h2 id="event-title">Event log</h2></div>
+            </div>
+            <ol class="event-list" id="event-list" aria-label="Latest mouse events">
+              <li class="empty-event"><span class="event-marker" aria-hidden="true"></span><span>Waiting for your first mouse input</span><time>—</time></li>
+            </ol>
+          </section>
+        </div>
+
+        <aside class="metrics-column" aria-label="Mouse readings">
+          <section class="metric-card gaming-telemetry" id="gaming-telemetry" aria-labelledby="gaming-telemetry-title" hidden>
+            <div class="metric-card-top"><span class="metric-icon gaming-icon" aria-hidden="true">⌁</span><span class="metric-kind">BROWSER-REPORTED ESTIMATES</span></div>
+            <h2 id="gaming-telemetry-title">Gaming mouse signals</h2>
+            <div class="gaming-telemetry-grid">
+              <article><span>Average movement cadence</span><strong id="polling-average">—</strong></article>
+              <article><span>Peak observed cadence</span><strong id="polling-peak">—</strong></article>
+              <article><span>Last movement interval</span><strong id="polling-delta">—</strong></article>
+              <article><span>Last click gap</span><strong id="gaming-last-click-gap">—</strong></article>
+              <article><span>Minimum click gap</span><strong id="minimum-click-gap">—</strong></article>
+              <article><span>Primary CPS · rolling 1 second</span><strong id="primary-cps">0.0</strong></article>
+            </div>
+            <div class="gaming-telemetry-controls">
+              <label for="click-gap-threshold">Short-gap flag threshold
+                <select id="click-gap-threshold"><option value="50">50 ms</option><option value="80" selected>80 ms</option><option value="100">100 ms</option><option value="150">150 ms</option></select>
+              </label>
+              <span class="short-gap-count">Potential short gaps: <strong id="short-gap-count">0</strong></span>
+            </div>
+            <p class="extra-button-summary" id="extra-button-summary">Extra buttons detected: none (0 presses).</p>
+            <p class="metric-caption">A very short same-button gap may be intentional or may merit another check; webpage timing cannot diagnose mechanical switch bounce.</p>
+            <p class="metric-caption">High-rate movement can be coalesced, throttled, or limited by the OS, browser, power settings and display schedule. A 4,000/8,000 Hz hardware setting is not directly confirmed by these estimates.</p>
+          </section>
+
+          <section class="metric-card interval-card" aria-labelledby="interval-title">
+            <div class="metric-card-top"><span class="metric-icon interval-icon" aria-hidden="true">↔</span><span class="metric-kind">TIMING</span></div>
+            <h2 id="interval-title">Last press interval</h2>
+            <div class="interval-value"><strong id="last-interval">—</strong><span id="interval-unit">ms</span></div>
+            <p class="metric-caption" id="interval-caption">Press the same button twice to compare intervals.</p>
+          </section>
+
+          <section class="metric-card scroll-card" aria-labelledby="scroll-title">
+            <div class="metric-card-top"><span class="metric-icon scroll-icon" aria-hidden="true">↕</span><span class="metric-kind">WHEEL</span></div>
+            <h2 id="scroll-title">Scroll input</h2>
+            <div class="scroll-readings">
+              <div><span class="scroll-arrow up-arrow" aria-hidden="true">↑</span><strong id="scroll-up-count">0</strong><span>Up</span></div>
+              <div><span class="scroll-arrow down-arrow" aria-hidden="true">↓</span><strong id="scroll-down-count">0</strong><span>Down</span></div>
+            </div>
+            <p class="metric-caption">Browser wheel events, not physical wheel notches.</p>
+          </section>
+
+          <section class="signal-card" aria-labelledby="signal-title">
+            <div class="signal-card-heading"><span class="signal-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>LIVE SIGNAL</span></div>
+            <h2 id="signal-title">No input yet</h2>
+            <p id="signal-copy">Move, click or scroll inside the test area to see what arrives.</p>
+            <div class="signal-meter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          </section>
+
+          <section class="browser-note browser-capability-card" aria-labelledby="browser-capability-title">
+            <div class="capability-heading"><span class="note-icon" aria-hidden="true">i</span><h2 id="browser-capability-title">What this browser can measure</h2></div>
+            <p id="mouse-capability-note">The page reports pointer and wheel events delivered to this tab. Some browsers intercept side buttons for navigation.</p>
+            <details>
+              <summary>What browser APIs can and cannot test</summary>
+              <div class="capability-columns">
+                <div><h3>Can observe here</h3><ul><li>Delivered button, movement and wheel events</li><li>Same-button click gaps and short intervals</li><li>Browser-event cadence estimates and click speed</li></ul></div>
+                <div><h3>Cannot read directly</h3><ul><li>True sensor DPI, lift-off distance, RGB or onboard profiles</li><li>Vendor macros or hardware polling specifications</li><li>Buttons or shortcuts intercepted/remapped by the OS before the page</li></ul></div>
+              </div>
+              <p>Windows/Start-key shortcuts belong to the keyboard and operating system, not mouse-button telemetry. Browser mouse events cannot inspect them.</p>
+            </details>
+          </section>
+        </aside>
+      </section>
+
+      <section class="mouse-focus-section" aria-labelledby="mouse-focus-title">
+        <div><p class="eyebrow">FOCUSED MOUSE CHECKS</p><h2 id="mouse-focus-title">Need one clear measurement?</h2><p>These shorter tests focus on a single question. Each result describes browser-observed input and its limits.</p></div>
+        <div class="mouse-focus-grid">
+          <a href="/mouse/double-click/"><strong>Double-click spacing</strong><span>Compare deliberate press intervals</span></a>
+          <a href="/mouse/scroll/"><strong>Scroll direction</strong><span>Count vertical events and reversals</span></a>
+          <a href="/mouse/movement-rate/"><strong>Movement rate</strong><span>Estimate browser event timing</span></a>
+          <a href="/mouse/cps/"><strong>Click speed</strong><span>Run a timed CPS count</span></a>
+        </div>
+      </section>
+
+      <section class="how-section" aria-labelledby="how-title">
+        <div class="how-heading"><p class="eyebrow">A QUICK CHECK</p><h2 id="how-title">How to use this test</h2></div>
+        <div class="how-steps">
+          <article><span>01</span><div><h3>Click each button</h3><p>Press primary, secondary, wheel and side buttons over the test area. The diagram lights up when an event arrives.</p></div></article>
+          <article><span>02</span><div><h3>Try the scroll wheel</h3><p>Roll up and down over the pad. The count shows browser wheel events, which vary with device and settings.</p></div></article>
+          <article><span>03</span><div><h3>Compare press timing</h3><p>Press the same button twice. The interval is the time between browser events, not a hardware switch diagnosis.</p></div></article>
+        </div>
+      </section>
+
+      <section class="result-guide" aria-labelledby="interpret-title">
+  <h2 id="interpret-title">Compare what you pressed with what arrived</h2>
+  <dl>
+    <dt>Two clicks, one hold</dt>
+    <dd>Reset the counters. Click the primary button twice, then hold it while pressing the secondary button once. You should see three primary presses and one secondary press. Both diagram regions should stay lit until you release their buttons.</dd>
+    <dt>Back or Forward stays at zero</dt>
+    <dd>Try the same side button on an ordinary page where browser history exists. If it navigates there, the switch is sending an action. Check its assignment in your mouse software, then repeat over this pad in a second browser. Some navigation actions are intercepted before the page can count them.</dd>
+  </dl>
+</section>
+<section class="troubleshoot-section" aria-labelledby="trouble-title">
+        <div><p class="eyebrow">IF A BUTTON DOESN’T APPEAR</p><h2 id="trouble-title">Try these checks</h2></div>
+        <ul>
+          <li>Keep the pointer over the test pad and press the button once, then release it.</li>
+          <li>Close software that remaps or captures mouse buttons, then compare in another browser.</li>
+          <li>Side buttons may be intercepted by the browser or operating system. A missing event does not prove the button is broken.</li>
+        </ul>
+      </section>
+
+      <section class="faq-section" aria-labelledby="faq-title">
+        <div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div>
+        <div class="faq-list">
+          <details><summary>Does this confirm the mouse hardware is working?</summary><p>It shows input events received by this browser page. A physical switch or sensor diagnosis needs additional checks.</p></details>
+          <details><summary>Why might a side button open the previous page?</summary><p>Some browsers reserve side-button presses for navigation before a webpage can receive them.</p></details>
+          <details><summary>Are movement counts the same as polling rate?</summary><p>No. Browser movement events are affected by the operating system, browser and device settings. Use the focused movement-rate page for a bounded browser-event estimate.</p></details>
+        </div>
+      </section>
+
+      <section class="tool-footer-cta" aria-label="More Hardware Lab tools">
+        <div><p class="eyebrow">NEXT UP</p><h2>Keep checking your setup.</h2><p>Open the keyboard, monitor, controller, speaker, microphone and webcam labs.</p></div>
+        <a class="button button-dark" href="/#labs">See all device labs </a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <a class="brand brand-footer" href="/" aria-label="Hardware Lab home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>Hardware <strong>Lab</strong></span>
+        </a>
+        <p>Small, clear checks for the gear you already own.</p>
+        <nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+      </div>
+    </footer>
+  </body>
+</html>

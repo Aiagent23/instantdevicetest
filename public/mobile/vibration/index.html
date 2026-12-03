@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try a short, user-initiated vibration pattern on a compatible mobile device and browser.">
+<link rel="canonical" href="https://instantdevicetest.com/mobile/vibration/">
+<meta name="theme-color" content="#ffffff">
+<title>Mobile Vibration Test — Hardware Lab</title>
+<script src="/assets/js/theme.js"></script>
+<script type="module" src="/assets/js/sidebar.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/mobile.js"></script>
+</head>
+<body data-tool="mobile-vibration">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a><nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav></div></header>
+<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#mobile-tools-title">Mobile tools</a><span aria-hidden="true">/</span><span aria-current="page">Vibration</span></nav>
+<section class="tool-intro"><div><p class="eyebrow">HARDWARE LAB / MOBILE</p><h1>Vibration test</h1><p class="tool-lede">Try a brief vibration pattern to see whether this browser and device provide haptic feedback.</p></div></section>
+<section class="instrument-panel" aria-labelledby="vibration-title"><div class="panel-heading"><div><p class="panel-kicker">USER-STARTED HAPTIC CHECK</p><h2 id="vibration-title">Test device vibration</h2></div><span class="panel-counter" id="vibration-support">Checking support</span></div>
+<p class="permission-note">Vibration is started only after you press a test button. The browser may decline or ignore the request, and desktop computers may have no vibration hardware.</p><p class="tool-status" id="vibration-status" role="status" aria-live="polite">Choose a gentle pattern when ready.</p>
+<div class="choice-row"><button class="button button-dark" id="vibration-short" type="button">Try short vibration</button><button class="button button-secondary" id="vibration-pattern" type="button">Try two pulses</button><button class="button button-secondary" id="vibration-stop" type="button" disabled>Stop pattern</button></div>
+<div class="readout-grid"><article><span>Browser support</span><strong id="vibration-api">—</strong></article><article><span>Last request</span><strong id="vibration-last">None yet</strong></article><article><span>Last API response</span><strong id="vibration-response">—</strong></article></div>
+<p class="fine-print">A successful API response means the browser accepted the pattern request; it does not prove that a motor vibrated. Confirm the sensation on the device itself.</p></section>
+<section class="how-section" aria-labelledby="how-title"><div class="how-heading"><p class="eyebrow">A QUICK CHECK</p><h2 id="how-title">How to use this test</h2></div><div class="how-steps"><article><span>01</span><div><h3>Use a mobile device</h3><p>Open the page on a phone with vibration enabled in its system settings.</p></div></article><article><span>02</span><div><h3>Try a gentle pattern</h3><p>Press one of the buttons once. Browser support differs and the user gesture can be required.</p></div></article><article><span>03</span><div><h3>Check the physical response</h3><p>Feel for the pattern. A browser reply alone cannot confirm the device motor is working.</p></div></article></div></section>
+<section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>Why is vibration unavailable on my phone?</summary><p>The browser, operating system, connection context or device may not support the Vibration API. This is common on desktop and in some mobile browsers.</p></details><details><summary>Does success confirm a working vibration motor?</summary><p>No. The API response reports what the browser accepted. Only the physical device response can confirm that vibration was felt.</p></details><details><summary>Can a website vibrate without asking?</summary><p>This page does not request vibration automatically. Each short test starts only from your button press.</p></details></div></section>
+<section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">More mobile checks</h2></div><div><a class="button button-dark" href="/mobile/touch/">Touch test </a><a class="button button-dark" href="/mobile/orientation/">Orientation test </a><a class="button button-dark" href="/controller/">Controller test </a></div></section></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a><p>Small, clear checks for the gear you already own.</p><nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>
+</body>
+</html>

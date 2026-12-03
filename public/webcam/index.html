@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Request video-only access, preview the local camera, and read the delivered dimensions, aspect ratio and available frame rate.">
+<link rel="canonical" href="https://instantdevicetest.com/webcam/">
+<meta name="theme-color" content="#ffffff">
+<title>Webcam Test — Camera Preview and Resolution — Hardware Lab</title>
+<script src="/assets/js/theme.js"></script>
+<script type="module" src="/assets/js/sidebar.js"></script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/media.js"></script><script type="module" src="/assets/js/flows.js"></script>
+</head>
+<body data-tool="webcam">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav>
+</div></header>
+<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#labs">Labs</a><span aria-hidden="true">/</span><span aria-current="page">Webcam test</span></nav><section class="tool-intro" aria-labelledby="tool-title"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> HARDWARE LAB / CHECK</p><h1 id="tool-title">Webcam test</h1><p class="tool-lede">The camera is requested only after you press Start. No microphone is requested; Stop releases the camera stream.</p></div><div class="connection-badge"><i></i><span>Ready to start</span></div></section><section class="instrument-panel" aria-labelledby="camera-panel-title"><div class="panel-heading"><div><p class="panel-kicker">CAMERA PREVIEW · LOCAL ONLY</p><h2 id="camera-panel-title">Preview the camera you choose</h2></div><span class="panel-counter">No audio requested</span></div>
+  <p class="permission-note">Start webcam requests video access only. The preview stays in this page and is not recorded or uploaded.</p><p id="media-status" class="tool-status" role="status" aria-live="polite">Ready. Select Start camera when you are prepared for the browser permission prompt.</p>
+  <div class="control-row"><button class="button button-dark" id="media-start" type="button">Start camera</button><button class="button button-secondary" id="media-cancel" type="button" disabled>Cancel request</button><button class="button button-secondary" id="media-stop" type="button" disabled>Stop</button><label for="camera-input">Camera<select id="camera-input" disabled><option value="">System default</option></select></label><label class="check-label"><input id="mirror-toggle" type="checkbox"> Mirror preview</label></div>
+  <div class="camera-frame"><video id="camera-preview" autoplay muted playsinline controls aria-label="Local camera preview"></video><span class="camera-empty">Camera preview appears here after you allow access.</span></div>
+  <div class="readout-grid"><article><span>Delivered dimensions</span><strong id="camera-dimensions">Unavailable</strong></article><article><span>Aspect ratio</span><strong id="camera-aspect">Unavailable</strong></article><article><span>Preview frame rate</span><strong id="camera-fps">Unavailable</strong><small id="camera-fps-method">No active stream</small></article></div>
+  <p class="fine-print">Requested camera settings are preferences; the browser and device decide what is delivered. Stop releases the camera stream. The mirror toggle changes the preview only.</p>
+</section><noscript><p class="noscript-note">This tool needs JavaScript to read browser input. You can still use the instructions and links on this page.</p></noscript><section class="how-section" aria-labelledby="how-title"><div class="how-heading"><p class="eyebrow">A QUICK CHECK</p><h2 id="how-title">How to use this test</h2></div><div class="how-steps"><article><span>01</span><div><h3>Read the permission prompt</h3><p>The request asks for video only. Allow access if you want the local preview.</p></div></article><article><span>02</span><div><h3>Choose the intended camera</h3><p>After permission, select an available camera. Changing it releases the previous stream first.</p></div></article><article><span>03</span><div><h3>Check the delivered values</h3><p>The page shows actual dimensions and either measured preview frame rate, browser-reported track rate, or Unavailable.</p></div></article></div></section><section class="result-guide" aria-labelledby="interpret-title">
+  <h2 id="interpret-title">Read the delivered video mode</h2>
+  <dl>
+    <dt>Check framing and dimensions</dt>
+    <dd>Select the camera you intend to use in your call. A preview of 1280 × 720 has a 16:9 aspect ratio. Mirroring changes your on-screen view while the delivered image dimensions stay the same.</dd>
+    <dt>Read the rate label</dt>
+    <dd>A measured preview rate counts frames displayed here. A browser-reported track rate describes the capture settings. If the preview is jerky, try better light, close another camera app, and repeat with the same camera.</dd>
+  </dl>
+</section>
+<section class="troubleshoot-section" aria-labelledby="trouble-title"><div><p class="eyebrow">IF THE RESULT LOOKS ODD</p><h2 id="trouble-title">Try this next</h2></div><ul><li>Allow camera access in this site’s browser settings and retry.</li><li>Close video-call apps that may be using the camera, then try again.</li><li>If the preview is blank, check the camera cover, OS privacy setting and selected input.</li></ul></section><section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>Does webcam access include my microphone?</summary><p>No. This test requests video only and the video element is muted.</p></details><details><summary>Why does the preview look mirrored?</summary><p>The optional mirror setting affects only the local display; it does not change the camera stream.</p></details><details><summary>Why is frame rate unavailable?</summary><p>Some browsers expose neither a presented-frame count nor a track frame-rate reading.</p></details></div></section><section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">Related checks</h2></div><div><a class="button button-dark" href="/microphone/">Microphone test </a><a class="button button-dark" href="/sound/">Speaker test </a><a class="button button-dark" href="/privacy/">Privacy details </a></div></section></main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <p>Small, clear checks for the gear you already own.</p>
+  <nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+</div></footer>
+</body>
+</html>
+

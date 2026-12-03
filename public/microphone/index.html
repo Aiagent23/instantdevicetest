@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Request microphone-only access to view a local waveform and uncalibrated digital input level without recording or uploading audio.">
+<link rel="canonical" href="https://instantdevicetest.com/microphone/">
+<meta name="theme-color" content="#ffffff">
+<title>Microphone Test — Check Your Input Level — Hardware Lab</title>
+<script src="/assets/js/theme.js"></script>
+<script type="module" src="/assets/js/sidebar.js"></script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/media.js"></script><script type="module" src="/assets/js/flows.js"></script>
+</head>
+<body data-tool="microphone">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav>
+</div></header>
+<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#labs">Labs</a><span aria-hidden="true">/</span><span aria-current="page">Microphone test</span></nav><section class="tool-intro" aria-labelledby="tool-title"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> HARDWARE LAB / CHECK</p><h1 id="tool-title">Microphone test</h1><p class="tool-lede">The permission is requested only after you press Start. Speak normally to see the input meter, peak hold and waveform; stop ends the stream.</p></div><div class="connection-badge"><i></i><span>Ready to start</span></div></section><section class="instrument-panel" aria-labelledby="mic-panel-title"><div class="panel-heading"><div><p class="panel-kicker">MICROPHONE INPUT · LOCAL ONLY</p><h2 id="mic-panel-title">Speak normally after you allow access</h2></div><span class="panel-counter">No recording</span></div>
+  <p class="permission-note">Start microphone requests audio access only. The page shows a live meter; it does not record or upload your voice.</p><p id="media-status" class="tool-status" role="status" aria-live="polite">Ready. Select Start microphone when you are prepared for the browser permission prompt.</p>
+  <div class="control-row"><button class="button button-dark" id="media-start" type="button">Start microphone</button><button class="button button-secondary" id="media-cancel" type="button" disabled>Cancel request</button><button class="button button-secondary" id="media-stop" type="button" disabled>Stop</button><label for="mic-input">Input device<select id="mic-input" disabled><option value="">System default</option></select></label><button class="button button-secondary" id="mic-peak-reset" type="button">Reset peak</button><button class="button button-secondary" id="waveform-pause" type="button">Pause waveform</button></div>
+  <canvas id="mic-waveform" class="waveform-canvas" width="800" height="180" aria-label="Live microphone waveform" role="img"></canvas><div class="readout-grid"><article><span>Input level</span><strong id="mic-level">—</strong></article><article><span>Peak hold</span><strong id="mic-peak">—</strong></article><article><span>Signal indicator</span><strong id="mic-signal">No active signal</strong></article></div>
+  <p class="fine-print">dBFS is an uncalibrated digital level, not a sound-pressure measurement. Browser processing such as gain control can affect the reading. The waveform can be paused while the meter continues updating.</p>
+</section><noscript><p class="noscript-note">This tool needs JavaScript to read browser input. You can still use the instructions and links on this page.</p></noscript><section class="how-section" aria-labelledby="how-title"><div class="how-heading"><p class="eyebrow">A QUICK CHECK</p><h2 id="how-title">How to use this test</h2></div><div class="how-steps"><article><span>01</span><div><h3>Read the permission prompt</h3><p>The page requests audio input only. Choose Allow in the browser if you want to run the check.</p></div></article><article><span>02</span><div><h3>Speak at normal volume</h3><p>Watch the digital level and signal indicator. The reading is not calibrated to real-world loudness.</p></div></article><article><span>03</span><div><h3>Stop when finished</h3><p>Stop releases every microphone track. You can select another available input and repeat.</p></div></article></div></section><section class="result-guide" aria-labelledby="interpret-title">
+  <h2 id="interpret-title">Choose a microphone before a call</h2>
+  <dl>
+    <dt>Identify the input</dt>
+    <dd>If the computer has a webcam mic and a headset mic, speak close to one, then the other. Switch inputs and repeat the same sentence. The relative change in the waveform helps identify which device is feeding the browser.</dd>
+    <dt>Compare levels at a fixed distance</dt>
+    <dd>For example, moving from −35 to −15 dBFS while speaking shows a stronger digital signal. Persistent readings close to 0 dBFS leave little headroom. Reduce input gain and compare the same phrase again. Your call app can apply its own processing.</dd>
+  </dl>
+</section>
+<section class="troubleshoot-section" aria-labelledby="trouble-title"><div><p class="eyebrow">IF THE RESULT LOOKS ODD</p><h2 id="trouble-title">Try this next</h2></div><ul><li>Check the browser site permission and choose Allow, then retry.</li><li>Reconnect the microphone or close a call app that may be using it.</li><li>Speak closer or check the OS input selector if the meter stays near silence.</li></ul></section><section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>Does the page record my voice?</summary><p>No. It analyzes live samples in memory for the current page and does not record or upload audio.</p></details><details><summary>What does dBFS mean?</summary><p>It is a digital level relative to the maximum representable signal. It is not calibrated sound pressure.</p></details><details><summary>Why does permission stay pending?</summary><p>The browser prompt may be waiting. Choose Cancel request to discard the pending intent; any late stream is stopped.</p></details></div></section><section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">Related checks</h2></div><div><a class="button button-dark" href="/sound/">Speaker test </a><a class="button button-dark" href="/webcam/">Webcam test </a><a class="button button-dark" href="/sound/?flow=call">Get ready for a call guide </a></div></section></main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <p>Small, clear checks for the gear you already own.</p>
+  <nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+</div></footer>
+</body>
+</html>

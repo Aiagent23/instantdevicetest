@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Run a timed mouse or tap test and calculate clicks per second for a selected duration.">
+<link rel="canonical" href="https://instantdevicetest.com/mouse/cps/">
+<meta name="theme-color" content="#ffffff">
+<title>Mouse Click Speed Test — Hardware Lab</title>
+<script src="/assets/js/theme.js"></script>
+<script type="module" src="/assets/js/sidebar.js"></script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/mouse-labs.js"></script><script type="module" src="/assets/js/flows.js"></script>
+</head>
+<body data-tool="mouse-cps">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav>
+</div></header>
+<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#labs">Labs</a><span aria-hidden="true">/</span><span aria-current="page">Mouse click speed test</span></nav><section class="tool-intro" aria-labelledby="tool-title"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> HARDWARE LAB / CHECK</p><h1 id="tool-title">Mouse click speed test</h1><p class="tool-lede">Choose 1, 5, 10 or 60 seconds. Arm the run; your first primary press or tap starts the clock and counts as one.</p></div><div class="connection-badge"><i></i><span>Ready to start</span></div></section><section class="instrument-panel" aria-labelledby="cps-panel-title"><div class="panel-heading"><div><p class="panel-kicker">TIMED INPUT RUN</p><h2 id="cps-panel-title">Clicks per second</h2></div><span class="panel-counter"><span id="cps-count">0</span> clicks</span></div>
+  <p id="cps-status" class="tool-status" role="status" aria-live="polite">Ready. Choose a duration and arm a new attempt.</p>
+  <div class="control-row"><label for="cps-duration">Duration<select id="cps-duration"><option value="1">1 second</option><option value="5" selected>5 seconds</option><option value="10">10 seconds</option><option value="60">60 seconds</option></select></label><button class="button button-dark" id="cps-arm" type="button">Arm attempt</button><button class="button button-secondary" id="cps-stop" type="button" disabled>Cancel</button><button class="button button-secondary" id="cps-reset" type="button">Reset</button></div>
+  <div id="cps-pad" class="measure-pad cps-pad" aria-label="Click speed pad. The first primary mouse press or tap starts the timer and counts as one."><strong>Click or tap to begin</strong><span>The first primary press starts the selected timer and counts as one input.</span></div>
+  <div class="readout-grid"><article><span>Time remaining</span><strong id="cps-countdown">—</strong></article><article><span>Final rate</span><strong id="cps-result">—</strong></article><article><span>Accepted clicks</span><strong>Shown above</strong></article></div>
+  <p class="fine-print">Only primary mouse presses and taps inside the pad count. The timer uses a monotonic clock and stops accepting presses at its deadline.</p>
+</section><noscript><p class="noscript-note">This tool needs JavaScript to read browser input. You can still use the instructions and links on this page.</p></noscript><section class="how-section" aria-labelledby="how-title"><div class="how-heading"><p class="eyebrow">A QUICK CHECK</p><h2 id="how-title">How to use this test</h2></div><div class="how-steps"><article><span>01</span><div><h3>Choose a duration</h3><p>Short runs are quick; longer runs reduce the effect of one missed input.</p></div></article><article><span>02</span><div><h3>Arm, then start</h3><p>The countdown begins on your first primary mouse press or touch tap inside the pad.</p></div></article><article><span>03</span><div><h3>Read clicks per second</h3><p>The final rate is accepted inputs divided by the selected duration. It is a timed count, not a device diagnosis.</p></div></article></div></section><section class="troubleshoot-section" aria-labelledby="trouble-title"><div><p class="eyebrow">IF THE RESULT LOOKS ODD</p><h2 id="trouble-title">Try this next</h2></div><ul><li>Use the pad only after it shows Armed.</li><li>If mouse input is intercepted, choose the tap run on a touch device or check the mouse overview.</li><li>Reset after each run to start from a clean count.</li></ul></section><section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>What does CPS mean?</summary><p>It is the number of accepted presses per second during this timed attempt.</p></details><details><summary>Does a click at the deadline count?</summary><p>No. An event whose timestamp is at or beyond the deadline is excluded.</p></details><details><summary>Can I use touch?</summary><p>Yes. A tap run is accepted and is labeled as a tap attempt in the result.</p></details></div></section><section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">Related checks</h2></div><div><a class="button button-dark" href="/mouse/">Mouse overview </a><a class="button button-dark" href="/mouse/double-click/">Double-click check </a><a class="button button-dark" href="/keyboard/">Keyboard test </a></div></section></main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <p>Small, clear checks for the gear you already own.</p>
+  <nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+</div></footer>
+</body>
+</html>

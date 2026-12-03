@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Record and replay a short voice note in your browser. Audio stays on this device unless you choose to download the recording.">
+<link rel="canonical" href="https://instantdevicetest.com/dictaphone/">
+<meta name="theme-color" content="#ffffff">
+<title>Online Dictaphone — Hardware Lab</title>
+<script src="/assets/js/theme.js"></script>
+<script type="module" src="/assets/js/sidebar.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/dictaphone.js"></script>
+</head>
+<body data-tool="dictaphone">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a><nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav></div></header>
+<main class="tool-page wrap" id="main-content">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#more-tools-title">More tools</a><span aria-hidden="true">/</span><span aria-current="page">Online Dictaphone</span></nav>
+  <section class="tool-intro"><div><p class="eyebrow">HARDWARE LAB / MORE TOOLS</p><h1>Online Dictaphone</h1><p class="tool-lede">Record a short voice sample, play it back, and download it if you choose. Microphone access starts only when you press Record.</p></div></section>
+  <section class="instrument-panel" aria-labelledby="dictaphone-title">
+    <div class="panel-heading"><div><p class="panel-kicker">LOCAL AUDIO RECORDER</p><h2 id="dictaphone-title">Make a voice recording</h2></div><span class="panel-counter" id="recording-state">Ready</span></div>
+    <p class="permission-note">Your microphone stream and recording stay in this page. Nothing is uploaded. A recording is held in memory until you discard it, leave the page, or choose Download. The maximum recording length is five minutes to limit memory use.</p>
+    <p class="tool-status" id="dictaphone-status" role="status" aria-live="polite">Choose Record to request microphone access and begin a local recording.</p>
+    <div class="control-row"><button class="button button-dark" id="record-start" type="button">Record</button><button class="button button-secondary" id="record-cancel" type="button" disabled>Cancel request</button><button class="button button-secondary" id="record-stop" type="button" disabled>Stop recording</button><label for="dictaphone-input">Microphone<select id="dictaphone-input" disabled><option value="">System default</option></select></label></div>
+    <div class="readout-grid"><article><span>Recording time</span><strong id="recording-duration" aria-live="off">00:00</strong></article><article><span>Recording format</span><strong id="recording-format">Not recording</strong></article><article><span>Saved in</span><strong>Browser memory</strong></article></div>
+    <section class="recording-result" id="recording-result" aria-labelledby="recording-result-title" hidden><h3 id="recording-result-title">Your recording</h3><audio id="recording-playback" controls preload="metadata">Audio playback is not supported by this browser.</audio><div class="choice-row"><a class="button button-dark" id="recording-download" href="#" download="hardware-lab-voice-note.webm">Download recording</a><button class="button button-secondary" id="recording-discard" type="button">Discard recording</button></div><p class="fine-print" id="recording-file-detail"></p></section>
+  </section>
+  <noscript><p class="noscript-note">Recording needs JavaScript and browser media support.</p></noscript>
+  <section class="how-section" aria-labelledby="how-title"><div class="how-heading"><p class="eyebrow">A QUICK CHECK</p><h2 id="how-title">How to use this recorder</h2></div><div class="how-steps"><article><span>01</span><div><h3>Allow microphone access</h3><p>Press Record and allow the browser to use your chosen microphone. The page requests audio only.</p></div></article><article><span>02</span><div><h3>Speak, then stop</h3><p>Keep the tab open while recording. Use Stop recording to finish and release the microphone.</p></div></article><article><span>03</span><div><h3>Replay or download</h3><p>Listen in the page, then download if you want to keep a copy. Discard removes the page's temporary copy.</p></div></article></div></section>
+  <section class="troubleshoot-section" aria-labelledby="trouble-title"><div><p class="eyebrow">IF RECORDING DOES NOT START</p><h2 id="trouble-title">Try this next</h2></div><ul><li>Allow microphone access in this site's browser settings and retry.</li><li>Close another app that might be using the microphone.</li><li>Use HTTPS or localhost and a browser that supports MediaRecorder.</li></ul></section>
+  <section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>Is the recording uploaded?</summary><p>No. The recorder creates a temporary audio file in this browser tab. It is sent only if you explicitly use a separate service or share a downloaded copy.</p></details><details><summary>Where does Download save the file?</summary><p>Your browser chooses its normal download location. The file is an audio recording that you can rename or delete using your device's file manager.</p></details><details><summary>Why can I not select a microphone?</summary><p>Browsers often hide device names until permission is granted. After you allow access, choose an available input or leave System default selected.</p></details></div></section>
+  <section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">Related checks</h2></div><div><a class="button button-dark" href="/microphone/">Microphone level </a><a class="button button-dark" href="/mirror/">Online Mirror </a><a class="button button-dark" href="/">All tools </a></div></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a><p>Small, clear checks for the gear you already own.</p><nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>
+</body>
+</html>

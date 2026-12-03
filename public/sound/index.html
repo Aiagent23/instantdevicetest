@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Play short, quiet, locally generated left-channel, right-channel and both-channel tones and record what you hear.">
+<link rel="canonical" href="https://instantdevicetest.com/sound/">
+<meta name="theme-color" content="#ffffff">
+<title>Speaker Test — Check Left and Right Audio — Hardware Lab</title>
+<script src="/assets/js/theme.js"></script>
+<script type="module" src="/assets/js/sidebar.js"></script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/sound.js"></script><script type="module" src="/assets/js/flows.js"></script>
+</head>
+<body data-tool="sound">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav>
+</div></header>
+<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#labs">Labs</a><span aria-hidden="true">/</span><span aria-current="page">Speakers and headphones test</span></nav><section class="tool-intro" aria-labelledby="tool-title"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> HARDWARE LAB / CHECK</p><h1 id="tool-title">Speakers and headphones test</h1><p class="tool-lede">Start with a comfortable volume. Choose Left, Right or Both; playback stops automatically after a short tone and you can stop it immediately.</p></div><div class="connection-badge"><i></i><span>Ready to start</span></div></section><section class="instrument-panel" id="speaker-page" aria-labelledby="speaker-panel-title"><div class="panel-heading"><div><p class="panel-kicker">LOCAL WEB AUDIO</p><h2 id="speaker-panel-title">Play a quiet channel check</h2></div><span class="panel-counter">No microphone access</span></div>
+  <p id="speaker-status" class="tool-status" role="status" aria-live="polite">Start at a comfortable volume. A short tone plays only after you choose a channel.</p>
+  <div class="control-row"><button class="button button-dark" data-channel="left" type="button">Play left</button><button class="button button-dark" data-channel="right" type="button">Play right</button><button class="button button-dark" data-channel="both" type="button">Play both</button><button class="button button-secondary" id="speaker-stop" type="button">Stop</button><label for="speaker-volume">Tone level<input id="speaker-volume" type="range" min="2" max="30" value="12"><output id="speaker-volume-value">12%</output></label></div>
+  <div class="channel-visual" aria-label="Left and right speaker channels"><div><span aria-hidden="true">◖</span><strong>LEFT</strong><small>digital channel 1</small></div><div><span aria-hidden="true">◗</span><strong>RIGHT</strong><small>digital channel 2</small></div></div>
+  <div class="choice-row" aria-label="Which side did you hear?"><strong>What did you hear?</strong><button class="button button-secondary" data-heard="Left">Left</button><button class="button button-secondary" data-heard="Right">Right</button><button class="button button-secondary" data-heard="Both">Both</button><button class="button button-secondary" data-heard="Neither">Neither</button></div><p id="heard-result" class="observation-result">No listening observation recorded.</p>
+  <p class="fine-print">Use a comfortable volume. The tones are generated locally and are brief. The page asks you to confirm what you hear; generating a signal does not prove a speaker works.</p>
+</section><noscript><p class="noscript-note">This tool needs JavaScript to read browser input. You can still use the instructions and links on this page.</p></noscript><section class="how-section" aria-labelledby="how-title"><div class="how-heading"><p class="eyebrow">A QUICK CHECK</p><h2 id="how-title">How to use this test</h2></div><div class="how-steps"><article><span>01</span><div><h3>Lower volume first</h3><p>The sound is a brief 440 Hz tone. Use a comfortable level, especially with headphones.</p></div></article><article><span>02</span><div><h3>Play one side at a time</h3><p>Listen for the selected side, then try Both if needed.</p></div></article><article><span>03</span><div><h3>Record what you heard</h3><p>Select the side you heard. This is a listener observation, not an automatic hardware measurement.</p></div></article></div></section><section class="result-guide" aria-labelledby="interpret-title">
+  <h2 id="interpret-title">Find where stereo turns into mono</h2>
+  <dl>
+    <dt>Listen to each channel</dt>
+    <dd>With headphones on at a comfortable level, play Left once and Right once. If both tones sound centered, check your operating system’s mono-audio setting. Repeat on the same output after changing one setting.</dd>
+    <dt>Compare the output path</dt>
+    <dd>If the channels are reversed, check the L/R markings and the selected output device. Try the same headphones directly on the computer to see whether a dock, adapter or receiver changes the result.</dd>
+  </dl>
+</section>
+<section class="troubleshoot-section" aria-labelledby="trouble-title"><div><p class="eyebrow">IF THE RESULT LOOKS ODD</p><h2 id="trouble-title">Try this next</h2></div><ul><li>Check the operating-system output device and mute setting.</li><li>Try headphones and speakers separately to identify which output path differs.</li><li>If left and right sound reversed, inspect cable orientation, OS balance and app channel settings.</li></ul></section><section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>Does this request my microphone?</summary><p>No. The speaker test uses Web Audio only and never requests microphone access.</p></details><details><summary>Why is the page asking what I heard?</summary><p>A browser can generate and route a signal but cannot confirm that it reached your ears.</p></details><details><summary>Why is the sound quiet?</summary><p>The default is intentionally modest. Raise the level only if comfortable; the browser or device volume may also limit output.</p></details></div></section><section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">Related checks</h2></div><div><a class="button button-dark" href="/microphone/">Microphone check </a><a class="button button-dark" href="/webcam/">Webcam check </a><a class="button button-dark" href="/sound/?flow=call">Get ready for a call guide </a></div></section></main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <p>Small, clear checks for the gear you already own.</p>
+  <nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,167 @@
+MASTER PROMPT FOR GPT-6 LUNA MAX
+Browser Hardware Lab | First public release | Engineering specification and owner workflow
+
+Read this as the instructions for a coding collaboration. The person giving you this file owns the project, uses a Windows PC, is new to web development, and wants a useful free site that could eventually earn side income. Help them understand what they can try at the end of each phase. Use the owner's latest direct instructions to resolve conflicts with older project notes.
+
+1. FIRST RESPONSE AND APPROVAL
+
+Your first assignment is to propose the first build phase. Inspect the existing project and any applicable project instructions read-only. In about 150 words explain what the first phase delivers, what the owner will see, which model and effort you recommend, why, and how the owner can tell it worked. Ask "Do you approve building Phase 1 with GPT-6 Luna at Max effort?" Then wait. Reading this prompt alone authorizes planning. File creation, scaffolding, installation, and implementation begin after the owner's confirmation. If their accompanying message already explicitly approves a named phase and model, proceed within that approval.
+
+Recommend Luna Max for implementation by default. Keep one approved phase per work session unless the owner approves a different grouping. Reuse working components and give concise handoffs. If a design decision affects several labs or a measurement disagrees across browsers and you cannot explain why, describe the exact issue and recommend whether a focused Astra review is worth it. If the owner wants to try Terra, recommend a bounded task such as reviewing layout or writing one guide. Confirm any model or effort change with the owner and let them select it. Treat model choices as recommendations, never as a prediction of quota or exact token savings.
+
+2. PRODUCT AND RELEASE SCOPE
+
+Working title: Hardware Lab. The owner can rename it before release. The primary visitor has a concrete question such as "Did both mouse buttons register?", "Is my controller stick moving while untouched?", or "Can the browser see my webcam before a call?" Let them reach a meaningful observation within a few actions. A useful result has a measurement, a short interpretation, and one next step.
+
+Ship a home hub, seven main labs, four focused mouse pages, and four supporting pages. Each route below is a real static HTML document with its own heading, title, description, and direct link. Use a directory containing index.html for each clean URL. The main mouse page gives an instant overview. Its four related pages serve visitors who need a controlled measurement and detailed help. Reuse the same measurement functions across both.
+
+Route                     Purpose and first useful action
+/                         Choose a device or follow a guided check
+/mouse/                   Press a mouse button and see its location and count
+/mouse/double-click/      Try deliberate single presses and inspect their spacing
+/mouse/scroll/            Scroll in one chosen direction and inspect reversals
+/mouse/movement-rate/     Move continuously to estimate browser input frequency
+/mouse/cps/               Take a timed clicks-per-second test
+/keyboard/                Focus the test area and press keys or a combination
+/monitor/                 Inspect solid colors, gray fields, and frame timing
+/controller/              Connect an Xbox controller to the computer and press a button
+/sound/                   Play left, right, or both speaker channels
+/microphone/              Start the mic and speak to see the input level
+/webcam/                  Start the camera and inspect its live preview
+/about/                   Explain ownership, purpose, and how measurements work
+/contact/                 Offer the owner's real contact method when supplied
+/privacy/                 Explain the site's actual data and device behavior
+/terms/                   Explain permitted use and measurement limitations
+
+The first public release includes all listed tools. Build it in reviewable phases below. While developing, expose links only to working destinations. After the final phase, every route above must be reachable through plain links. Keep external accounts, ad activation, and publishing as later owner decisions.
+
+3. DESIGN AND VISITOR EXPERIENCE
+
+Give the lab a recognizable, original instrument-panel design. Use a light neutral work surface, charcoal text, deep blue actions, and a distinct color plus text/icon for observed input. Use the same type scale, spacing, border treatment, and control placement throughout. Use a legible sans serif with a local fallback and tabular numerals for changing values. Favor diagrams that explain where the input happened. A blank decorative dashboard or generic stock image adds little to a diagnostic.
+
+Home: use "What would you like to test?" as the primary entry. Show seven device choices with a recognizable shape and a one-line task. Include direct links to two guided sequences: "Check my desk setup" (mouse → keyboard → monitor) and "Get ready for a call" (speakers → microphone → webcam). Each sequence can be ordinary links carrying an allowlisted flow identifier. Show the current step, Back, Next and Leave guide. Next stays available when hardware is missing. Direct visits work independently. This delivers a lab experience without collecting a cross-page device history.
+
+Tool page, top to bottom:
+  • Breadcrumb and specific page heading, one short instruction, and any permission explanation immediately beside Start.
+  • A large test surface with visible state, or a clear Start control for permissioned devices, audio or timed tests. Place the first action within the initial viewport on an ordinary laptop and phone.
+  • A small group of labeled metrics with units. Initialize unknown readings with a dash. Reserve zero for a measured zero or a count that starts at zero. State whether the number is measured, estimated, or confirmed by the visitor.
+  • Reset and any needed Stop or Exit control. Show the last meaningful result and a plain-language interpretation. "No input yet" is a normal state. A brief trouble link goes straight to help for that symptom.
+  • Original troubleshooting, relevant FAQs, and one or two next tests. On narrow screens stack the visualization, readings and controls vertically. Keep controls reachable with large text and at 320 CSS pixels wide.
+
+Use real buttons, links, labels, visible keyboard focus, skip navigation and meaningful reading order. Preserve Tab and Escape. Show state with text as well as color. Use polite announcements for starts, stops, errors and completed results. Keep raw event and frame streams out of live regions. Respect reduced motion. Let people pause animated visuals while retaining numeric results. Put text equivalents beside diagrams. Hardware tests that require a physical action should explain it.
+
+4. IMPLEMENTATION CONTRACT
+
+Use static HTML, shared CSS, and small JavaScript ES modules served from a static web server. Diagnostics run in the visitor's browser. The owner should be able to edit the files and deploy the public directory to static HTTPS hosting without a build command, database, subscription API or runtime framework. Use a public/ directory as the site root. Keep this prompt and development notes outside it. Put shared styles and scripts under public/assets/, with one small module per tool or closely related family. Import measurement helpers only where needed. Keep HTML titles, navigation, instructions and help visible before JavaScript runs. Include a short message when interactive features require JavaScript.
+
+Use paths that work when public/ is served as the root on localhost or on the production domain. Document that assumption. If the owner chooses hosting under a repository subpath, adapt and verify the paths in that deployment phase. Provide one Windows-friendly local preview command in a short README, select a static server available on the machine, and document any prerequisite. Serve public/ and tell the owner the exact localhost address. Use localhost or HTTPS for device access and modules.
+
+Keep per-test state in memory. Separate event collection, calculation and display where timing matters. Track only the data needed for the current result. Bound visible event histories to the latest 20 entries, avoid unbounded sample arrays, and coalesce display updates for fast inputs. Measure from event/animation timestamps, never from text rendering frequency. Feature-detect optional APIs. Handle unsupported browsers and missing devices with a usable explanation and next action. Do not reach for privileged hardware APIs for this release.
+
+Develop primarily for desktop Chrome, Edge, Firefox and Safari. Make responsive pages usable on mobile and distinguish a touch interaction from a mouse observation. Some hardware or browser combinations expose fewer inputs. Report what was actually delivered. Classify compatibility by feature at runtime. Report any browser or hardware combination still awaiting hands-on review.
+
+5. PAGE BEHAVIOR AND ACCEPTANCE
+
+A. Mouse overview
+Draw an original top view with primary, auxiliary/wheel, secondary, back and forward regions. Highlight all currently held buttons, show a per-button down count, total presses, most recent action, last interval for that button and a small event log. Indicate wheel direction and link to all four focused tests. Map logical buttons correctly under remapping. Label left/right as typical physical locations. Count one transition per physical input observed. A practical implementation uses mousedown/up with the button field for button changes and Pointer Events for motion. Choose a single count source and account for touch-generated compatibility events. If Pointer Events alone are used for buttons, process changes in the buttons bitmask during chords.
+Keep capture inside the test area, with release cleanup outside it. Suppress default context menu or scrolling only where the test needs it; preserve ordinary behavior elsewhere. Support lost focus and releases outside the drawing. Browser/OS interception can hide a side button. Explain this when a visitor cannot produce an event.
+Acceptance: two primary presses plus one secondary press give totals 2, 1 and 3 respectively. Holding primary and pressing secondary highlights both. Leaving the tab and returning clears held styling. Reset clears counts, highlights, history and interval baselines.
+
+B. Double-click check
+Offer a guided run of ten intentional single presses on one chosen button. Ask the visitor to count their physical presses and select Finish after the tenth. Count observed downs independently so an extra event cannot end the run early. Show consecutive down-to-down intervals for the same button, shortest interval, observed count and number below the selected threshold. Default the threshold to 50 ms as an exploratory setting, label it adjustable, and show it with the result. Ignore zero/invalid timestamp intervals for timing summaries and explain limited resolution if necessary. An unexpectedly close pair is a clue to repeat a test. The page cannot distinguish deliberate fast clicking from switch bounce. Link to simple comparison steps before suggesting a hardware change.
+Acceptance: intervals of 35 ms and 180 ms produce one short pair with a 50 ms threshold. A press on another button does not add a pair to the selected button's run. Repeating the run starts from a fresh baseline.
+
+C. Wheel direction
+Offer free scrolling plus a guided upward or downward run. Show positive/negative direction from delivered vertical wheel events, up/down event totals, last delta and its native unit (pixel, line or page). Display horizontal movement separately. In guided mode count events opposite to the chosen direction, exclude zero vertical delta and ignore browser zoom gestures such as Ctrl+wheel. Relate results to the scrolling direction reported in the browser; natural scrolling, inertia and trackpads can affect observations. Never convert event counts to physical wheel notches. Keep the rest of the page scrollable.
+Acceptance: in a guided downward run, two positive vertical events followed by a negative one yield two expected and one opposite event. A purely horizontal event leaves those counts unchanged.
+
+D. Movement rate
+Offer a Start button and a pad for a three-second sweep. Ask the visitor to move continuously. Use one input stream per run: pointermove with coalesced events when supplied, otherwise pointermove alone. Count the coalesced list OR its parent event per dispatch. Ignore non-mouse input, duplicate timestamps and nonpositive intervals. Split bursts at gaps over 100 ms. Sum the retained intervals and their durations within bursts. Show estimated Hz = 1000 × interval count / total duration in ms, mean interval, sample count and collection method. Require at least 20 valid intervals and 500 ms of accumulated movement before showing an estimate; otherwise invite a retry. Invalidate the run on hidden tab or leaving the pad. Label this "Browser movement event rate". In the guide explain why USB polling and end-to-end input latency require different measurements.
+Acceptance: 125 valid intervals spanning 1000 ms produce 125 Hz and 8 ms. A stationary cursor yields an insufficient-samples message. The simpler fallback uses the same calculation.
+
+E. Click speed
+Provide 1, 5, 10 and 60 second durations. After the visitor arms the test, the first primary down on the pad starts the clock and counts as one. Use a monotonic start time and an exclusive deadline. Compare each input against the deadline even when the displayed countdown lags. Show remaining time, total and final clicks / selected seconds. Ignore inputs outside the pad and secondary buttons. Cancel an active attempt on hidden tab. Keep Restart obvious. Support touch as an explicitly labeled tap run if offered.
+Acceptance: 25 valid presses in a five-second completed attempt display 5.00 CPS. A press on or after the deadline adds zero. Reset during countdown leaves no timer running.
+
+F. Keyboard
+Display a responsive physical reference layout including modifiers, arrows, function row and number pad. Label the initial reference "US ANSI"; show the actual browser key value separately where meaningful. Use KeyboardEvent.code to track physical positions and a set for currently held keys. Distinguish left and right modifiers. List codes missing from the drawing in text. Show keys touched this run, current chord, maximum simultaneous keys observed and the browser repeat indicator. An optional chatter view counts fresh downs for the same code following a release within the selected short-interval threshold. Ignore auto-repeat and duplicate downs while held. Explain that missed key combinations and OS-reserved shortcuts may never reach a webpage.
+Collect only while the dedicated pad is focused and armed. Release all active keys on blur, stop or hidden tab. Do not capture text typed into other controls, reconstruct typed strings, store keystroke histories or include key sequences in reports. Keep Tab/Escape navigation available.
+Acceptance: hold A and S, release A, then S. Current held count goes 1, 2, 1, 0 and maximum stays 2. Holding A through auto-repeat counts as one press. Tabbing out clears held state.
+
+G. Monitor
+Provide user-stepped solid red, green, blue, white and black inspection screens, three gray levels for uniformity, and a smooth grayscale gradient. Explain what to look for before entering the pattern. Offer previous/next, touch controls, keyboard arrows and Escape. Let visitors hide and restore controls for unobstructed inspection. Fullscreen needs a user action; if refused or unavailable, keep an in-page pattern. Let the visitor record a simple local observation such as "I saw a spot on white". Only their eyes can identify a visible pixel or panel defect in this test. Use steady patterns with manual transitions.
+Add a distinct five-second frame timing mode using requestAnimationFrame timestamps while visible. Show sample count, median positive interval, and estimated browser frame cadence (1000 / median interval). Require at least 30 intervals. Count intervals above 1.5 times the median as long browser frames. Cancel on hidden tab or reset. Explain that compositor, load and power settings can affect cadence.
+Acceptance: a sequence at about 16.7 ms displays about 60 Hz. A 40 ms interval among those regular intervals counts as a long frame. Exiting fullscreen returns to accessible controls; missing fullscreen still allows inspection.
+
+H. Xbox / gamepad
+Provide wired/Bluetooth instructions for a controller paired with the visitor's computer. Start detection on user request and ask them to press a controller button. Poll navigator.getGamepads() while visible; use connection events as hints, allow null/empty slots and multiple controllers, and let the visitor select by slot. Refresh the gamepad object each frame. Show an original Xbox-style diagram for standard mapping, A/B/X/Y, D-pad, shoulders, thumbstick clicks, menu/view, analog triggers and both sticks. Use labels only for exposed inputs. For nonstandard mapping show indexed buttons and axes with their values.
+Show raw stick X/Y, crosshair and an adjustable radial deadzone overlay (default 10%). On "Measure resting position", ask them to release both sticks, then sample for two seconds. Per stick report median and maximum distance from center as a percent of nominal axis range using 100 × hypot(x,y); diagonals can exceed 100%. Always retain raw readings and describe what deadzone adjustment changes in the visualization. Show trigger travel as 0–100%. Offer one brief user-triggered rumble only when a compatible actuator is available; handle rejection and provide Stop. Cancel runs and clear stale readings on disconnect, controller change, blur/hidden tab or Stop. Resume only when the intended device is available.
+Acceptance: a centered standard pad reads near (0,0); x=0.06, y=0.08 yields 10% radial offset. A half-pressed trigger reads about 50%. Disconnecting then reconnecting needs no page reload. With no controller the visitor can read instructions and use the rest of the site.
+
+I. Speakers / headphones
+Start with a comfortable-volume instruction and quiet sounds. Provide separate Left, Right and Both actions using locally generated Web Audio signals. Create/resume the audio context after user activation. Route channels deliberately; use short envelopes to avoid clicks, limit each tone to about one second and offer immediate Stop and volume reduction. Starting another action cancels the previous one. Never request microphone access here. Show the selected channel and let the visitor indicate which side they heard. Offer advice for reversed or mono output and explain that the listener confirms sound at the hardware.
+Acceptance: Left routes signal to the left digital channel and Right to the right. Both routes signal to both. Stop or navigation silences playback. Producing a signal alone must never mark speakers as working.
+
+J. Microphone
+Explain the permission before "Start microphone". Request audio only. Show a live waveform, labeled digital input level in dBFS, peak hold and a simple detected-signal indicator. Compute RMS from normalized time-domain samples and 20 × log10(RMS) with a defined display floor such as −80 dBFS for silence. Give relative volume guidance; this meter is uncalibrated for real-world sound pressure. Keep the microphone graph disconnected from speaker output. Offer input selection once available, repeat and Stop. Never record or upload audio.
+Acceptance: RMS 0.5 displays about −6 dBFS; silence stays at the floor. A denied permission has a specific recovery action and an available retry. Stop ends every acquired track and stops drawing.
+
+K. Webcam
+Request video only on Start. Show a muted inline live preview, local mirror toggle, camera choice after permission, actual delivered dimensions and aspect ratio once metadata exists. Show measured preview FPS if requestVideoFrameCallback and a usable presented-frame counter are available (difference of presentedFrames / elapsed seconds over at least a second). Otherwise show browser-reported track FPS, clearly labeled, when available. If neither is available display "Unavailable". A requested camera mode is a preference and actual settings may differ.
+Acceptance: mirror changes only the preview. A 1280×720 stream reads 1280×720 and 16:9. Changing cameras releases the earlier stream, and Stop clears the preview and releases the device. Never request microphone access here.
+
+Shared media lifecycle for J and K: idle → requesting → active → stopped, with separate denied, missing/unavailable, busy/unreadable and unsupported/insecure states as the browser permits. Give an action for each state (site permission settings, reconnect/select device, close another app, or use HTTPS/localhost). A pending request can remain unanswered. Let the user cancel their intent. Use a request generation or equivalent so a late result after Cancel, Stop, switching, pagehide or a newer request is discarded and all its tracks stopped. Handle tracks ending mid-session. On hidden tab release mic/camera and require an explicit restart; display the reason on return. Clear preview objects, analysis loops and active Web Audio resources when finished.
+
+6. ORIGINAL CONTENT, PRIVACY AND MONETIZATION
+
+Write each tool's help for its specific visitor. Include how to perform a deliberate test, what a result means, what could affect it, a few symptom-to-action steps and two or three questions people might actually ask. For example, help a user whose gamepad is connected to Windows but invisible to the page, or whose webcam picture is fine while their call has no sound. Link to the relevant next lab. Keep guides as long as useful; there is no project word-count quota. Use original text, illustrations and layouts. Use competitor pages as references for visitor needs. Google emphasizes original helpful content in its search and AdSense guidance.
+
+Keep device signals, camera frames, audio, key activity and measurements local and ephemeral. Use first-party assets. Accurately distinguish the site's local tests from any routine requests or logging by the static host. Publish factual About, Terms, Privacy and Contact text based on information the owner supplies. Ask for the real domain, public site name and contact method when preparing production metadata. Track missing details in the private handoff. Avoid invented addresses, testimonials, reviews, rankings, publisher IDs and guaranteed earnings.
+
+Give each public page an accurate title, meta description, one H1 and crawlable internal links. Include visible FAQs where helpful. Use structured data only when it accurately represents visible content and serves a documented use. Generate production canonicals and sitemap.xml using the owner's chosen HTTPS origin; put the correct sitemap location in robots.txt. Keep staging separate from production index settings. Provide a usable 404 page with a route home. Treat traffic, indexing, ad approval and income as outcomes to evaluate after launch.
+
+Design space below the troubleshooting content for future relevant affiliate recommendations or a clearly labeled ad. Until the owner enrolls and approves activation, omit empty ad boxes, third-party scripts and commercial links. At activation, review current program rules and disclosures, update the privacy text to the actual integrations, and place any disclosure next to the recommendation. Keep all commercial placements away from test pads, timed clicking, Start controls and fullscreen patterns.
+
+OWNER-REQUESTED ADDITIONS — DECEMBER 2, 2026
+
+Treat the owner's supplied screenshots as sample/reference information, not as layout directions. Preserve the site's established Hardware Lab visual system unless the owner separately requests a redesign. Add a persistent, collapsible global navigation on the left for desktop and a keyboard-accessible drawer on narrow screens. Organize it into Device Labs, Mouse Tools, Mobile Tools, More Tools and Site Information. Keep the small light/dark theme control in the upper header.
+
+Add an Online Dictaphone page for user-started, audio-only local recording with playback, download and discard; and an Online Mirror page for user-started, video-only camera preview with camera choice, mirror toggle, dimensions, aspect ratio and a browser-reported frame rate when available. Add separate Mobile Tools pages for touch/multi-touch, orientation/screen readings and vibration. Explain browser and hardware limits, keep permissions and haptics user-triggered, and stop streams/listeners when a test ends, a tab is hidden, or the page is left.
+
+Expand the controller page with selectable visual reference profiles: Xbox, PS5, Switch Pro, Pro/Elite, Retro, Trackpad/Hybrid, Arcade/Fight Stick, Mobile/Telescopic and Sim Gear (wheels/HOTAS). Clearly distinguish these style references from device identification. Show standard-mapped inputs only when the browser exposes them; use neutral indexed values for nonstandard devices and never claim support for paddles, gyro, touchpads, wheels or polling rate unless the browser actually exposes a reading.
+
+7. DELIVERY ORDER, REVIEW AND HANDOFF
+
+Phase 1 — Home and mouse overview. Establish the visual design, shared shell, directory convention, first working mouse diagram, button counters, event log, Reset and local preview instructions. The owner can open the hub, select Mouse, press each button and return home. Use this as the visual and code reference for the other tools.
+
+Phase 2 — Finish the four focused mouse pages and keyboard. Reuse the validated mouse logic. Acceptance examples B–F define completion. Add working links from the hub and mouse overview.
+
+Phase 3 — Monitor and Xbox/controller. Implement the visual inspection patterns, frame timing, standard mapping, generic fallback, resting offset and optional rumble. Ask for hands-on observations where an actual panel or controller is required.
+
+Phase 4 — Speakers, microphone and webcam. Reuse lifecycle logic where it prevents duplicate prompts or leaked streams. Deliver per-tool permissions, device selection, Stop/retry behavior and both guided home sequences once their destinations exist.
+
+Phase 5 — Release preparation. Complete supporting pages, guides, navigation, production metadata for the supplied domain, 404 and owner README. Cover common browser failures, narrow layouts and accessibility. Prepare static hosting instructions for Cloudflare Pages with public/ as output. Check the actual settings when the owner is ready to deploy. Treat GitHub publication, connecting accounts, purchasing a domain, deploying and enabling monetization as distinct actions requiring owner authorization.
+
+Before each phase, recommend the scope, model and effort, explain the reason in plain language and get the owner's confirmation. Each phase should leave the site usable. Do not silently reduce the release scope if a feature is unsupported on one browser. Implement the alternate state and document how the supported path can be checked.
+
+Use the acceptance examples as the review checklist. For hardware-dependent behavior distinguish calculation/logic checks, browser observations and physical checks. For instance, a synthetic gamepad sample can verify a deadzone calculation; observing a real Xbox controller disconnect requires hardware. Record pass, issue or awaiting hardware/browser for each applicable check. When the owner authorizes verification, exercise normal input, no input, missing feature, interruption and reset paths for the phase. Keep physical checks short enough for the owner to perform in a few minutes. Never mark an unperformed check as passed.
+
+At phase end, report in a few bullets: working routes, files that matter, exact local URL or preview command, what was verified, any outstanding hands-on check and your recommended next phase/model with reason. Keep one compact phase-status section in the README. A fresh Luna session should be able to read that section, this prompt's common requirements and the approved phase's sections, then pick up the work without replaying the whole chat. Preserve existing work and explain any proposed change in scope before implementing it.
+
+8. REFERENCE MATERIAL
+
+Reference sites reviewed for feature coverage and task flow:
+OnlineMicTest — https://www.onlinemictest.com/
+Redragon Mouse Tester — https://redragonshop.com/pages/mouse-tester
+
+Primary engineering and content references for the relevant phase:
+Pointer Events and coalesced motion — https://www.w3.org/TR/pointerevents3/
+Mouse, keyboard and wheel events — https://www.w3.org/TR/uievents/
+Gamepad mapping and device state — https://www.w3.org/TR/gamepad/
+Media capture, permissions and tracks — https://www.w3.org/TR/mediacapture-streams/
+Audio analysis and channel routing — https://www.w3.org/TR/webaudio-1.0/
+Browser animation frames — https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animation-frames
+People-first search content — https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+AdSense eligibility — https://support.google.com/adsense/answer/9724?hl=en
+
+End of master prompt. Follow section 1 for your first reply.

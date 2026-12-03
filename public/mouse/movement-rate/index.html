@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Estimate browser mouse-movement event frequency during a short sweep, with sample requirements and timing limitations.">
+<link rel="canonical" href="https://instantdevicetest.com/mouse/movement-rate/">
+<meta name="theme-color" content="#ffffff">
+<title>Mouse Movement Rate Check — Hardware Lab</title>
+<script src="/assets/js/theme.js"></script>
+<script type="module" src="/assets/js/sidebar.js"></script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/mouse-labs.js"></script><script type="module" src="/assets/js/flows.js"></script>
+</head>
+<body data-tool="mouse-movement">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav>
+</div></header>
+<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#labs">Labs</a><span aria-hidden="true">/</span><span aria-current="page">Mouse movement rate</span></nav><section class="tool-intro" aria-labelledby="tool-title"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> HARDWARE LAB / CHECK</p><h1 id="tool-title">Mouse movement rate</h1><p class="tool-lede">Move the mouse continuously for three seconds. The estimate uses received mouse movement timestamps and clearly reports when there are too few samples.</p></div><div class="connection-badge"><i></i><span>Ready to start</span></div></section><section class="instrument-panel" aria-labelledby="movement-panel-title"><div class="panel-heading"><div><p class="panel-kicker">BROWSER MOVEMENT TIMING</p><h2 id="movement-panel-title">Three-second continuous sweep</h2></div><span class="panel-counter" id="movement-countdown">—</span></div>
+  <p id="movement-status" class="tool-status" role="status" aria-live="polite">Ready. Start the run, then move continuously inside the pad.</p>
+  <div class="control-row"><button class="button button-dark" id="movement-start" type="button">Start 3-second run</button></div>
+  <div id="movement-pad" class="measure-pad movement-pad" tabindex="0" aria-label="Mouse movement test pad. Sweep the mouse continuously inside this area for three seconds."><strong>Move continuously here</strong><span>Keep moving for the full three seconds. Leaving the pad cancels the run.</span></div>
+  <div class="readout-grid"><article><span>Estimated browser movement event rate</span><strong id="movement-hz">—</strong></article><article><span>Mean valid interval</span><strong id="movement-mean">—</strong></article><article><span>Valid intervals</span><strong id="movement-samples">0</strong></article><article><span>Collection method</span><strong id="movement-method">Waiting for a run</strong></article></div>
+  <p class="fine-print">This estimates browser movement-event timing. It does not measure USB polling rate or end-to-end input latency.</p>
+</section><noscript><p class="noscript-note">This tool needs JavaScript to read browser input. You can still use the instructions and links on this page.</p></noscript><section class="how-section" aria-labelledby="how-title"><div class="how-heading"><p class="eyebrow">A QUICK CHECK</p><h2 id="how-title">How to use this test</h2></div><div class="how-steps"><article><span>01</span><div><h3>Start then sweep</h3><p>Move around inside the pad continuously for three seconds. A stationary cursor provides no estimate.</p></div></article><article><span>02</span><div><h3>Stay in the pad</h3><p>Leaving the pad or hiding the tab cancels the run so partial samples are not presented as a completed measurement.</p></div></article><article><span>03</span><div><h3>Read the limit</h3><p>The browser event rate differs from a mouse USB polling-rate test and from end-to-end latency.</p></div></article></div></section><section class="troubleshoot-section" aria-labelledby="trouble-title"><div><p class="eyebrow">IF THE RESULT LOOKS ODD</p><h2 id="trouble-title">Try this next</h2></div><ul><li>Try a larger, steady movement across the pad.</li><li>Keep the browser tab visible and avoid switching windows during collection.</li><li>Compare another browser if the sample count remains low.</li></ul></section><section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>Is this my mouse polling rate?</summary><p>No. It measures browser movement events delivered to this page. USB polling and end-to-end latency require different measurement methods.</p></details><details><summary>Why is there no estimate?</summary><p>The run needs at least 20 valid intervals and 500 ms of accumulated movement.</p></details><details><summary>Why can the result vary?</summary><p>Browser scheduling, display load, pointer coalescing, operating-system settings and device motion all affect delivered events.</p></details></div></section><section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">Related checks</h2></div><div><a class="button button-dark" href="/mouse/">Mouse overview </a><a class="button button-dark" href="/mouse/double-click/">Double-click check </a><a class="button button-dark" href="/keyboard/">Keyboard test </a></div></section></main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <p>Small, clear checks for the gear you already own.</p>
+  <nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+</div></footer>
+</body>
+</html>

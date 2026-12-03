@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check touch taps, multi-touch contacts, pointer movement and touch pressure as reported by your mobile browser.">
+<link rel="canonical" href="https://instantdevicetest.com/mobile/touch/">
+<meta name="theme-color" content="#ffffff">
+<title>Touch &amp; Multi-touch Test — Hardware Lab</title>
+<script src="/assets/js/theme.js"></script>
+<script type="module" src="/assets/js/sidebar.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/mobile.js"></script>
+</head>
+<body data-tool="mobile-touch">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a><nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav></div></header>
+<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#mobile-tools-title">Mobile tools</a><span aria-hidden="true">/</span><span aria-current="page">Touch &amp; multi-touch</span></nav>
+<section class="tool-intro"><div><p class="eyebrow">HARDWARE LAB / MOBILE</p><h1>Touch &amp; multi-touch test</h1><p class="tool-lede">Tap or drag inside the pad to see the touch contacts your browser reports. Try two or more fingers at the same time.</p></div></section>
+<section class="instrument-panel" aria-labelledby="touch-title"><div class="panel-heading"><div><p class="panel-kicker">POINTER EVENTS</p><h2 id="touch-title">Touch the test surface</h2></div><span class="panel-counter" id="touch-live-count">0 active contacts</span></div>
+<p class="tool-status" id="touch-status" role="status" aria-live="polite">Ready. Contacts are processed in this page and are not saved.</p><div class="touch-surface" id="touch-surface" tabindex="0" aria-label="Touch test area. Tap or drag with one or more fingers."><p class="touch-prompt">Tap or drag here</p><div class="touch-indicators" id="touch-indicators" aria-hidden="true"></div></div>
+<div class="control-row"><button class="button button-secondary" id="touch-reset" type="button">Reset counts</button></div><div class="readout-grid"><article><span>Tap contacts</span><strong id="touch-taps">0</strong></article><article><span>Maximum simultaneous</span><strong id="touch-max">0</strong></article><article><span>Last touch pressure</span><strong id="touch-pressure">Unavailable</strong></article></div>
+<p class="fine-print">This tool reads Pointer Events available to the page. Some browsers report touch pressure as a generic value; it is not a calibrated force measurement. The touch area temporarily handles gestures so a finger drag stays visible.</p></section>
+<section class="how-section" aria-labelledby="how-title"><div class="how-heading"><p class="eyebrow">A QUICK CHECK</p><h2 id="how-title">How to use this test</h2></div><div class="how-steps"><article><span>01</span><div><h3>Open on a touchscreen</h3><p>Use your phone or tablet browser. A mouse on a desktop is not counted as a touch contact.</p></div></article><article><span>02</span><div><h3>Tap and drag</h3><p>Tap the pad, then hold and move a finger. The colored markers follow contacts while they remain active.</p></div></article><article><span>03</span><div><h3>Try multiple fingers</h3><p>Place two or more fingers in the area to see how many concurrent contacts the browser delivers.</p></div></article></div></section>
+<section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>Why does this not register my mouse?</summary><p>This page focuses on touch input. Use the mouse overview to check a mouse or trackpad.</p></details><details><summary>Can this tell the exact number of screen hardware touch points?</summary><p>It can show the contacts delivered by this browser during the test. Browser, operating system and device limits can affect what is reported.</p></details><details><summary>Is pressure an accurate force reading?</summary><p>No. Pressure is an optional browser value and may not be exposed or calibrated to a physical force.</p></details></div></section>
+<section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">More mobile checks</h2></div><div><a class="button button-dark" href="/mobile/orientation/">Orientation test </a><a class="button button-dark" href="/mobile/vibration/">Vibration test </a><a class="button button-dark" href="/mouse/">Mouse test </a></div></section></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a><p>Small, clear checks for the gear you already own.</p><nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>
+</body>
+</html>
