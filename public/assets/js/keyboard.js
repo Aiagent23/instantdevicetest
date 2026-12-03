@@ -71,6 +71,7 @@ if (pad) {
     profileKeyLabels.forEach((label) => {
       label.textContent = profile === "mac" ? label.dataset.labelMac : label.dataset.labelDefault;
     });
+    renderMissingCodes();
   }
 
   function say(message) {
@@ -102,12 +103,16 @@ if (pad) {
         touchedList.append(item);
       });
     }
+    renderMissingCodes();
+    document.querySelector("#chatter-count").textContent = String([...chatterCounts.values()].reduce((sum, count) => sum + count, 0));
+  }
+
+  function renderMissingCodes() {
     const missing = [...touched].filter((code) => {
       const keycap = document.querySelector('[data-key-code="' + CSS.escape(code) + '"]');
       return !keycap || Boolean(keycap.closest("[hidden]"));
     });
     document.querySelector("#missing-codes").textContent = missing.length ? missing.join(", ") : "None observed.";
-    document.querySelector("#chatter-count").textContent = String([...chatterCounts.values()].reduce((sum, count) => sum + count, 0));
   }
 
   function startRun() {

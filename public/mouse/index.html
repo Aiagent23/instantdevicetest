@@ -61,13 +61,13 @@
                   <option value="trackball">Trackball</option>
                 </select>
               </label>
-              <button class="button button-secondary gaming-mode-toggle" id="gaming-mode-toggle" type="button" aria-label="Gaming mouse mode" aria-pressed="false">
+              <button class="button button-secondary gaming-mode-toggle" id="gaming-mode-toggle" type="button" aria-pressed="false">
                 <svg class="gaming-mode-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.25c-4.2 0-7 2.7-7 6.9v3.7c0 4.6 2.8 7.9 7 7.9s7-3.3 7-7.9v-3.7c0-4.2-2.8-6.9-7-6.9Z"/><path d="M12 3.5v7.8m-4.1-2.1h2m4.2 0h2"/><circle cx="16.3" cy="14.4" r=".7" fill="currentColor"/><circle cx="18.1" cy="16.2" r=".7" fill="currentColor"/></svg>
-                <span>Gaming mode</span><span class="control-state" id="gaming-mode-state">Off</span>
+                <span>Gaming mode</span><span class="control-state" aria-hidden="true"></span>
               </button>
-              <button class="button button-secondary navigation-lock-toggle" id="side-navigation-lock" type="button" aria-label="Lock side-button navigation" aria-pressed="false">
-                <span class="navigation-lock-icon" id="navigation-lock-icon" aria-hidden="true">↗</span>
-                <span>Side-button lock <strong id="navigation-lock-state">Off</strong></span>
+              <button class="button button-secondary navigation-lock-toggle" id="side-navigation-lock" type="button" aria-pressed="false">
+                <span class="navigation-lock-icon" aria-hidden="true"></span>
+                <span>Side-button lock</span><strong class="control-state" aria-hidden="true"></strong>
               </button>
               <button class="button button-reset" id="reset-button" type="button"><span aria-hidden="true">↺</span> Reset</button>
             </div>

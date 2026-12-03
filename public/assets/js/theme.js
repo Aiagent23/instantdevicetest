@@ -23,7 +23,8 @@
   apply(theme);
   document.addEventListener("DOMContentLoaded", () => {
     apply(theme);
-    document.querySelector(".theme-toggle").addEventListener("click", () => {
+    const button = document.querySelector(".theme-toggle");
+    button?.addEventListener("click", () => {
       apply(theme === "dark" ? "light" : "dark");
       try { localStorage.setItem(key, theme); } catch { /* Page-only preference. */ }
     });

@@ -31,6 +31,14 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+class QuietThreadingHTTPServer(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        error = sys.exc_info()[1]
+        if isinstance(error, (BrokenPipeError, ConnectionAbortedError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
+
 class LocalLinks(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -134,6 +142,8 @@ def check_mouse_modes(page, url):
 
     page.locator("#side-navigation-lock").click()
     assert page.locator("#side-navigation-lock").get_attribute("aria-pressed") == "false"
+    assert "Side-button lock is off" in page.inner_text("#mouse-mode-note")
+    assert "lock is enabled" not in page.inner_text("#mouse-mode-note")
     assert "is-active" not in page.locator("#side-navigation-lock").get_attribute("class")
     assert page.locator("#side-navigation-lock").evaluate("e => getComputedStyle(e).backgroundColor") != lock_on_color
     page.locator("#gaming-mode-toggle").click()
@@ -167,7 +177,9 @@ def check_mouse_modes(page, url):
     history_size = page.evaluate("history.length")
     page.locator("#side-navigation-lock").click()
     assert page.evaluate("history.length") == history_size, "the side lock does not add trapping history entries"
-    page.locator('a[href="/mouse/double-click/"]').click()
+    page.locator("#side-navigation-lock").click()
+    assert page.locator("#side-navigation-lock").get_attribute("aria-pressed") == "true"
+    page.locator('main a[href="/mouse/double-click/"]').click()
     assert page.url.endswith("/mouse/double-click/"), "intentional links work with the side lock enabled"
     page.go_back()
     assert page.url.endswith("/mouse/"), "browser Back remains a normal navigation"
@@ -179,6 +191,22 @@ def check_mouse_modes(page, url):
     page.locator("#reset-button").click()
     assert page.inner_text("#extra-button-summary").endswith("0 presses).")
     assert count("primary") == 0
+
+    page.goto(url + "/mouse/")
+    page.click("#gaming-mode-toggle")
+    page.evaluate("""() => {
+      const event = (time) => {
+        const sample = new PointerEvent('pointermove', {pointerType: 'mouse'});
+        Object.defineProperty(sample, 'timeStamp', {value: time});
+        return sample;
+      };
+      const now = performance.now();
+      const parent = event(now);
+      parent.getCoalescedEvents = () => [event(now-525), event(now-515), event(now-15), event(now-5)];
+      document.querySelector('#test-pad').dispatchEvent(parent);
+    }""")
+    page.wait_for_function("document.querySelector('#polling-average').textContent === '100.0 Hz'")
+    assert page.inner_text("#polling-peak") == "100.0 Hz"
 
 
 def scan_routes(page, url, audit):
@@ -211,6 +239,143 @@ def scan_routes(page, url, audit):
                     findings.append((route, theme, violations))
     print("Route findings:", json.dumps(findings), flush=True)
     assert not findings, "see route findings"
+
+
+def check_guided_flows(browser, url):
+    """Persist only step statuses and verify the local summary exports."""
+    with browser.new_context(accept_downloads=True, reduced_motion="reduce") as context:
+        page = context.new_page()
+        page.set_viewport_size({"width": 320, "height": 760})
+        page.goto(url + "/mouse/?flow=desk")
+        assert page.locator("#guide-summary").is_hidden()
+        page.get_by_role("button", name="Passed").click()
+        state = page.evaluate("JSON.parse(sessionStorage.getItem('hl_flow_state_desk'))")
+        assert state == {"version": 1, "steps": {"/mouse/": "Passed"}}, state
+        assert page.locator('.guide-status-choices [aria-pressed="true"]').inner_text() == "Passed"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "320px guided banner overflowed"
+
+        page.get_by_role("button", name="Summary & export").click()
+        assert page.locator("#guide-summary").is_visible()
+        assert page.evaluate("document.activeElement.id === 'guide-summary-title'")
+        page.keyboard.press("Escape")
+        assert page.locator("#guide-summary").is_hidden(), "Escape closes the summary"
+        assert page.evaluate("document.activeElement.getAttribute('aria-controls') === 'guide-summary'")
+
+        page.get_by_role("link", name="Next: Keyboard").click()
+        assert page.get_by_role("button", name="Passed").get_attribute("aria-pressed") == "false"
+        assert page.evaluate("JSON.parse(sessionStorage.getItem('hl_flow_state_desk')).steps['/mouse/'] === 'Passed'")
+        page.get_by_role("button", name="Issue noted").click()
+        page.get_by_role("link", name="Next: Monitor").click()
+        page.wait_for_selector("#guide-summary", state="attached")
+        summary_state = page.evaluate("""() => ({
+          url: location.href, title: document.querySelector('.guide-banner-copy > strong')?.textContent,
+          hidden: document.querySelector('#guide-summary')?.hidden,
+          statusRows: document.querySelectorAll('[data-summary-status]').length
+        })""")
+        assert page.locator("#guide-summary").is_visible(), "final step opens the summary: " + json.dumps(summary_state)
+        assert page.locator('[data-summary-status="/mouse/"]').inner_text() == "Passed"
+        assert page.locator('[data-summary-status="/keyboard/"]').inner_text() == "Issue noted"
+        assert page.locator('[data-summary-status="/monitor/"]').inner_text() == "Not recorded"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "320px final summary overflowed"
+        page.get_by_role("button", name="Dark mode").click()
+        assert page.locator("html").get_attribute("data-theme") == "dark"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "320px dark summary overflowed"
+        if os.getenv("AUDIT"):
+            if axe_playwright_python is None:
+                raise RuntimeError("AUDIT=1 needs axe-playwright-python installed in the active Python environment")
+            axe = Path(axe_playwright_python.__file__).parent / "axe.min.js"
+            page.add_script_tag(path=str(axe))
+            violations = page.evaluate("""async () => (await axe.run(document, {
+              runOnly:{type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
+            })).violations.map(v => [v.id, v.nodes.map(n => n.target.join(' '))])""")
+            assert not violations, "guided summary accessibility findings: " + json.dumps(violations)
+
+        page.evaluate("""() => Object.defineProperty(navigator, 'clipboard', {
+          configurable:true, value:{writeText:async value => {window.__copiedReport = value;}}
+        })""")
+        page.get_by_role("button", name="Copy summary").click()
+        page.wait_for_function("document.querySelector('.guide-summary-feedback').textContent.includes('copied')")
+        report = page.evaluate("window.__copiedReport")
+        assert "Flow: Check my desk setup" in report
+        assert "Viewport: 320 x 760" in report
+        assert "User agent:" in report and "Captured: 2026-" in report
+        assert "Mouse (/mouse/): Passed" in report
+        assert "Keyboard (/keyboard/): Issue noted" in report
+        assert "Webcam" not in report
+        assert "/mouse/" in page.evaluate("sessionStorage.getItem('hl_flow_state_desk')")
+        assert "User agent" not in page.evaluate("sessionStorage.getItem('hl_flow_state_desk')")
+
+        # Exercise the textarea fallback when the modern clipboard API rejects.
+        page.evaluate("""() => {
+          Object.defineProperty(navigator, 'clipboard', {configurable:true,
+            value:{writeText:async () => {throw new Error('permission denied');}}});
+          document.execCommand = command => {
+            window.__fallbackReport = document.querySelector('textarea[aria-hidden="true"]')?.value;
+            return command === 'copy';
+          };
+        }""")
+        page.get_by_role("button", name="Copy summary").click()
+        page.wait_for_function("document.querySelector('.guide-summary-feedback').textContent.includes('copied')")
+        assert page.evaluate("window.__fallbackReport.includes('Hardware Lab — Guided Setup Summary')")
+
+        with page.expect_download() as download_info:
+            page.evaluate("""() => {
+              window.__revokedReportUrls = [];
+              const revoke = URL.revokeObjectURL.bind(URL);
+              URL.revokeObjectURL = value => { window.__revokedReportUrls.push(value); revoke(value); };
+            }""")
+            page.get_by_role("button", name="Download report (.txt)").click()
+        download = download_info.value
+        assert download.suggested_filename == "hardware-lab-desk-report.txt"
+        assert len(page.evaluate("window.__revokedReportUrls")) == 1, "download object URL is revoked after click"
+        downloaded = Path(download.path()).read_text(encoding="utf-8")
+        assert "Keyboard (/keyboard/): Issue noted" in downloaded
+        assert "Viewport: 320 x 760" in downloaded
+        assert "User agent:" in downloaded
+
+        page.get_by_role("button", name="Reset flow").click()
+        assert page.evaluate("sessionStorage.getItem('hl_flow_state_desk') === null")
+        page.wait_for_function("document.querySelector('.guide-summary-feedback').textContent.includes('cleared')")
+        assert all(page.locator("[data-summary-status]").nth(i).inner_text() == "Not recorded" for i in range(3))
+        page.get_by_role("button", name="Reset flow").focus()
+        page.keyboard.press("Enter")
+        assert page.evaluate("sessionStorage.getItem('hl_flow_state_desk') === null"), "Reset works from the keyboard"
+
+        # Flow state is isolated by ID and survives each static route navigation.
+        page.goto(url + "/sound/?flow=call")
+        page.get_by_role("button", name="Skipped").click()
+        page.get_by_role("link", name="Next: Microphone").click()
+        assert page.evaluate("JSON.parse(sessionStorage.getItem('hl_flow_state_call')).steps['/sound/'] === 'Skipped'")
+        assert page.locator('[data-flow-status="Passed"]').get_attribute("aria-pressed") == "false"
+        page.get_by_role("button", name="Passed").click()
+        page.get_by_role("link", name="Next: Webcam").click()
+        assert page.locator('[data-summary-status="/sound/"]').inner_text() == "Skipped"
+        assert page.locator('[data-summary-status="/microphone/"]').inner_text() == "Passed"
+        page.get_by_role("button", name="Reset flow").click()
+        assert page.evaluate("sessionStorage.getItem('hl_flow_state_call') === null")
+
+        # Malformed prior data is ignored instead of breaking the route.
+        page.evaluate("sessionStorage.setItem('hl_flow_state_call', '{not-json')")
+        page.reload()
+        assert page.locator(".guide-banner").is_visible()
+        assert page.locator('[data-summary-status="/sound/"]').inner_text() == "Not recorded"
+
+    # Blocked sessionStorage is reported clearly; the page and exports still work.
+    with browser.new_context(accept_downloads=True, reduced_motion="reduce") as blocked_context:
+        blocked = blocked_context.new_page()
+        blocked.add_init_script("Object.defineProperty(window,'sessionStorage',{get(){throw new Error('blocked')}})")
+        blocked.set_viewport_size({"width": 320, "height": 760})
+        blocked.goto(url + "/mouse/?flow=desk")
+        assert "may not carry to another page" in blocked.locator(".guide-storage-note").inner_text()
+        blocked.get_by_role("button", name="Passed").click()
+        assert blocked.get_by_role("button", name="Passed").get_attribute("aria-pressed") == "true"
+        blocked.get_by_role("link", name="Next: Keyboard").click()
+        assert blocked.get_by_role("button", name="Passed").get_attribute("aria-pressed") == "false"
+        assert blocked.locator(".guide-storage-note").is_visible()
+        blocked.get_by_role("button", name="Summary & export").click()
+        with blocked.expect_download() as blocked_download_info:
+            blocked.get_by_role("button", name="Download report (.txt)").click()
+        assert blocked_download_info.value.suggested_filename == "hardware-lab-desk-report.txt"
 
 
 def check_labs(page, url):
@@ -252,6 +417,11 @@ def check_labs(page, url):
     assert page.locator('[data-key-code="MetaRight"]').is_visible()
     assert page.locator('[data-key-code="ContextMenu"]').is_hidden()
     assert page.locator("#keyboard-profile-note").get_attribute("aria-live") == "polite"
+    page.locator("#keyboard-pad").focus()
+    page.keyboard.press("Numpad1")
+    assert page.inner_text("#missing-codes") == "None observed."
+    page.click('button[data-keyboard-profile="tkl"]')
+    assert "Numpad1" in page.inner_text("#missing-codes")
     page.click("#keyboard-reset")
     assert page.inner_text("#max-held") == "0"
 
@@ -338,12 +508,17 @@ def check_expansion(page, url):
     sidebar = page.locator("#site-sidebar")
     assert sidebar.get_attribute("role") == "dialog"
     assert sidebar.get_attribute("aria-modal") == "true"
-    sidebar.locator(".sidebar-close").focus()
+    assert page.evaluate("document.querySelector('main').inert")
+    assert page.evaluate("document.activeElement.classList.contains('sidebar-close')")
+    sidebar.locator(".sidebar-brand").focus()
     page.keyboard.press("Shift+Tab")
-    assert page.evaluate("document.activeElement.textContent === 'Terms'")
+    assert page.evaluate("document.activeElement.getAttribute('href') === '/terms/'")
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.classList.contains('sidebar-brand')")
     page.keyboard.press("Escape")
     assert "sidebar-drawer-open" not in page.locator("body").get_attribute("class")
     assert page.evaluate("document.activeElement.id === 'sidebar-trigger'")
+    assert not page.evaluate("document.querySelector('main').inert")
 
     page.get_by_role("link", name="Orientation test").click()
     assert page.url.endswith("/mobile/orientation/")
@@ -351,9 +526,24 @@ def check_expansion(page, url):
     assert page.url.endswith("/mobile/touch/"), "browser Back returns to the previous tool"
     page.go_forward()
     assert page.url.endswith("/mobile/orientation/"), "browser Forward returns to the next tool"
+    if page.evaluate("'DeviceOrientationEvent' in window"):
+        page.evaluate("""() => Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {
+          configurable: true, value: async () => 'granted'
+        })""")
+        page.click("#orientation-start")
+        page.wait_for_function("document.querySelector('#orientation-status').textContent.includes('accepted')")
+        # WebKit exposes DeviceOrientationEvent but does not always allow constructing it.
+        page.evaluate("""() => window.dispatchEvent(Object.assign(new Event('deviceorientation'), {
+          alpha: null, beta: null, gamma: null
+        }))""")
+        assert page.inner_text("#orientation-state") == "Device angles unavailable"
+        page.evaluate("""() => window.dispatchEvent(Object.assign(new Event('deviceorientation'), {
+          alpha: 0, beta: null, gamma: null
+        }))""")
+        assert page.inner_text("#angle-alpha") == "0.0°"
 
     # The media and haptic controls must not request or start anything at page load.
-    page.add_init_script("""() => {
+    page.add_init_script("""(() => {
       window.__mediaRequests = [];
       if (navigator.mediaDevices?.getUserMedia) {
         const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
@@ -370,7 +560,7 @@ def check_expansion(page, url):
           return originalVibrate(pattern);
         }});
       }
-    }""")
+    })();""")
     for route in ("dictaphone", "mirror"):
         page.goto(url + "/" + route + "/")
         assert page.evaluate("window.__mediaRequests.length") == 0, route + " requested media before Start"
@@ -447,6 +637,24 @@ def check_virtual_media(browser, url):
             page.evaluate("resolveLate()")
             assert page.evaluate("window.lateStopped === true")
 
+        page.goto(url + "/webcam/")
+        page.evaluate("""() => {
+          const capture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+          navigator.mediaDevices.getUserMedia = async options => window.acquired = await capture(options);
+          document.querySelector('#camera-preview').play = () => new Promise(() => {});
+        }""")
+        page.click("#media-start")
+        page.wait_for_function("!document.querySelector('#media-stop').disabled")
+        assert "Starting the local preview" in page.inner_text("#media-status")
+        page.evaluate("""() => {
+          const track = acquired.getVideoTracks()[0];
+          track.stop();
+          track.dispatchEvent(new Event('ended'));
+        }""")
+        assert "camera stream ended" in page.inner_text("#media-status")
+        assert page.locator("#media-start").is_enabled()
+        assert page.locator("#camera-preview").evaluate("video => video.srcObject === null")
+
         for route, start, stop in (
             ("dictaphone", "#record-start", "#record-stop"),
             ("mirror", "#mirror-start", "#mirror-stop"),
@@ -469,9 +677,38 @@ def check_virtual_media(browser, url):
                 page.wait_for_timeout(1100)  # Allow MediaRecorder to emit one data chunk.
                 page.click(stop)
                 page.wait_for_function("!document.querySelector('#recording-result').hidden")
-                assert page.locator("#recording-download").get_attribute("href")
-                page.click("#recording-discard")
+                original = page.locator("#recording-download").get_attribute("href")
+                assert original.startswith("blob:")
+                page.wait_for_function("""() => {
+                  const player = document.querySelector('#recording-playback');
+                  return Number.isFinite(player.duration) && player.duration > 0;
+                }""")
+                page.click("#recording-prepare-mp3")
+                mp3 = page.locator("#recording-download-mp3")
+                mp3.wait_for()
+                assert mp3.get_attribute("download").endswith(".mp3")
+                assert mp3.evaluate("""async (link) => {
+                  const response = await fetch(link.href);
+                  const bytes = await response.arrayBuffer();
+                  const header = new Uint8Array(bytes, 0, 2);
+                  if (header[0] !== 255 || (header[1] & 0xe0) !== 0xe0) return false;
+                  const audio = await new OfflineAudioContext(1, 1, 32000).decodeAudioData(bytes);
+                  return response.headers.get('content-type') === 'audio/mpeg'
+                    && audio.duration > 0 && audio.numberOfChannels === 1
+                    && audio.getChannelData(0).some(sample => Math.abs(sample) > 0.001);
+                }"""), "MP3 must contain decodable mono audio"
+                with page.expect_download() as saved:
+                    mp3.click()
+                assert saved.value.suggested_filename == "hardware-lab-voice-note.mp3"
+                assert page.locator("#recording-download").get_attribute("href") == original
+                page.evaluate("""() => {
+                  dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true}));
+                  dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
+                }""")
                 assert page.locator("#recording-result").is_hidden()
+                assert page.locator("#recording-download").get_attribute("href") is None
+                assert mp3.get_attribute("href") is None
+                assert page.locator(start).is_enabled()
             else:
                 assert page.evaluate("requested.audio === false && requested.video !== false")
                 page.wait_for_function("document.querySelector('#mirror-size').textContent.includes('px')")
@@ -489,7 +726,7 @@ def main():
     if os.getenv("AUDIT") and axe_playwright_python is None:
         raise SystemExit("AUDIT=1 requires axe-playwright-python==0.1.10 in the active Python environment.")
     name = sys.argv[1]
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)) as server:
+    with QuietThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{server.server_port}"
         try:
@@ -502,7 +739,9 @@ def main():
                 with browser.new_context(reduced_motion="reduce") as context:
                     page = context.new_page()
                     errors = []
-                    page.on("pageerror", lambda error: errors.append(str(error)))
+                    page.on("pageerror", lambda error: errors.append(f"{page.url}: {getattr(error, 'stack', str(error))}"))
+                    check_guided_flows(browser, url)
+                    print("guided flow summary and export checks passed", flush=True)
                     check_mouse(page, url, name in ("chrome", "msedge"))
                     print("mouse checks passed", flush=True)
                     check_mouse_modes(page, url)

@@ -82,8 +82,10 @@ if (mediaKind === "microphone" || mediaKind === "webcam") {
   }
   async function refreshDevices() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const requestId = generation;
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
+      if (requestId !== generation) return;
       const wanted = isMic ? "audioinput" : "videoinput";
       const available = devices.filter((device) => device.kind === wanted);
       const current = selector.value;
@@ -102,7 +104,7 @@ if (mediaKind === "microphone" || mediaKind === "webcam") {
       if ([...selector.options].some((option) => option.value === current)) selector.value = current;
       if (available.length === 0 && stream) say("The stream is active, but the browser did not return a selectable device list.");
     } catch {
-      selector.disabled = true;
+      if (requestId === generation) selector.disabled = true;
     }
   }
   function drawFlatWaveform() {
@@ -172,13 +174,15 @@ if (mediaKind === "microphone" || mediaKind === "webcam") {
       stream = candidate;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) throw new Error("Audio analysis is not supported in this browser.");
-      audioContext = audioContext || new AudioContextClass();
+      const context = audioContext || new AudioContextClass();
+      audioContext = context;
       await audioResumePromise;
-      if (audioContext.state === "suspended") await audioContext.resume();
-      if (requestId !== generation) { stopTracks(candidate); return; }
-      analyser = audioContext.createAnalyser();
+      if (requestId !== generation) return;
+      if (context.state === "suspended") await context.resume();
+      if (requestId !== generation) return;
+      analyser = context.createAnalyser();
       analyser.fftSize = 2048;
-      audioSource = audioContext.createMediaStreamSource(candidate);
+      audioSource = context.createMediaStreamSource(candidate);
       audioSource.connect(analyser);
       sampleBuffer = new Float32Array(analyser.fftSize);
       peakDb = -80;
@@ -240,19 +244,12 @@ if (mediaKind === "microphone" || mediaKind === "webcam") {
       if (requestId !== generation || document.hidden) { stopTracks(candidate); return; }
       stream = candidate;
       const video = document.querySelector("#camera-preview");
-      video.srcObject = candidate;
-      video.closest(".camera-frame").classList.add("has-stream");
-      video.classList.toggle("is-mirrored", document.querySelector("#mirror-toggle").checked);
-      video.addEventListener("playing", () => {
-        if (requestId === generation) say("Camera preview active. The image stays in this page and is not recorded or uploaded.");
-      }, { once: true });
-      let previewStarted = true;
-      try { await video.play(); } catch { previewStarted = false; }
-      if (requestId !== generation) { stopTracks(candidate); return; }
       const track = candidate.getVideoTracks()[0];
-      track.addEventListener("ended", () => {
+      const handleEnded = () => {
         if (requestId === generation) stop("The camera stream ended. Reconnect the camera or check whether another app stopped it.");
-      }, { once: true });
+      };
+      if (!track || track.readyState === "ended") { handleEnded(); return; }
+      track.addEventListener("ended", handleEnded, { once: true });
       const showSettings = () => {
         if (requestId !== generation || stream !== candidate) return;
         const width = video.videoWidth || (track.getSettings && track.getSettings().width);
@@ -263,12 +260,22 @@ if (mediaKind === "microphone" || mediaKind === "webcam") {
         cameraFrameLoop(requestId, track);
       };
       video.addEventListener("loadedmetadata", showSettings, { once: true });
+      video.srcObject = candidate;
+      video.closest(".camera-frame").classList.add("has-stream");
+      video.classList.toggle("is-mirrored", document.querySelector("#mirror-toggle").checked);
+      const announcePlaying = () => {
+        if (requestId === generation) say("Camera preview active. The image stays in this page and is not recorded or uploaded.");
+      };
+      video.addEventListener("playing", announcePlaying, { once: true });
       setButtons("active");
-      say(previewStarted
-        ? "Camera preview active. The image stays in this page and is not recorded or uploaded."
-        : "Camera is connected, but automatic playback was blocked. Use the video Play control to start preview. The image stays in this page and is not recorded or uploaded.");
-      await refreshDevices();
-      if (video.readyState >= HTMLMediaElement.HAVE_METADATA) showSettings();
+      say("Camera connected. Starting the local preview…");
+      void refreshDevices();
+      try {
+        await video.play();
+        if (requestId === generation && video.readyState >= HTMLMediaElement.HAVE_METADATA) showSettings();
+      } catch {
+        if (requestId === generation) say("Camera connected. Use the video Play control to start the local preview.");
+      }
     } catch (error) {
       if (requestId !== generation) return;
       releaseResources();

@@ -60,12 +60,11 @@
       link.className = "sidebar-link";
       link.href = href;
       link.title = label;
-      link.setAttribute("aria-label", label);
       if (currentPath === href) link.setAttribute("aria-current", "page");
       const glyph = document.createElement("span");
       glyph.className = "sidebar-glyph";
       glyph.setAttribute("aria-hidden", "true");
-      glyph.textContent = icon;
+      glyph.dataset.glyph = icon;
       const text = document.createElement("span");
       text.className = "sidebar-link-label";
       text.textContent = label;
@@ -79,7 +78,9 @@
   const backdrop = document.createElement("button");
   backdrop.className = "sidebar-backdrop";
   backdrop.type = "button";
-  backdrop.setAttribute("aria-label", "Close navigation");
+  backdrop.tabIndex = -1;
+  backdrop.setAttribute("aria-hidden", "true");
+  backdrop.addEventListener("mousedown", (event) => event.preventDefault());
   backdrop.hidden = true;
 
   const header = document.querySelector(".header-inner");
@@ -103,6 +104,7 @@
   document.body.insertBefore(sidebar, backdrop);
   document.body.classList.add("has-sidebar");
   const trigger = document.querySelector("#sidebar-trigger");
+  const background = document.querySelectorAll(".skip-link, .site-header, main, .site-footer");
   const mobileQuery = window.matchMedia("(max-width: 1050px)");
   const storageKey = "hardware-lab-sidebar-collapsed";
   let collapsed = false;
@@ -123,6 +125,7 @@
     sidebar.inert = true;
     sidebar.removeAttribute("role");
     sidebar.removeAttribute("aria-modal");
+    background.forEach((element) => { element.inert = false; });
     trigger?.setAttribute("aria-expanded", "false");
     trigger?.setAttribute("aria-label", "Open navigation");
     trigger?.setAttribute("title", "Open navigation");
@@ -139,18 +142,20 @@
     trigger?.setAttribute("aria-label", "Close navigation");
     trigger?.setAttribute("title", "Close navigation");
     close.focus();
+    background.forEach((element) => { element.inert = true; });
   }
 
   function updateLayout() {
     if (mobileQuery.matches) {
       document.body.classList.remove("sidebar-collapsed");
-      closeDrawer(false);
+      closeDrawer(sidebar.contains(document.activeElement));
     } else {
       document.body.classList.remove("sidebar-drawer-open");
       backdrop.hidden = true;
       sidebar.inert = false;
       sidebar.removeAttribute("role");
       sidebar.removeAttribute("aria-modal");
+      background.forEach((element) => { element.inert = false; });
       setDesktopCollapsed(collapsed);
     }
   }
@@ -164,7 +169,7 @@
   close.addEventListener("click", () => closeDrawer());
   backdrop.addEventListener("click", () => closeDrawer());
   sidebar.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
-    if (mobileQuery.matches) closeDrawer(false);
+    if (mobileQuery.matches) closeDrawer();
   }));
   document.addEventListener("keydown", (event) => {
     if (!document.body.classList.contains("sidebar-drawer-open")) return;
@@ -175,10 +180,11 @@
     }
     if (event.key === "Tab") {
       const focusable = [...sidebar.querySelectorAll("a[href], button:not([disabled])")];
-      if (event.shiftKey && document.activeElement === focusable[0]) {
+      const focused = document.activeElement;
+      if (event.shiftKey && (focused === focusable[0] || !sidebar.contains(focused))) {
         event.preventDefault();
         focusable[focusable.length - 1]?.focus();
-      } else if (!event.shiftKey && document.activeElement === focusable.at(-1)) {
+      } else if (!event.shiftKey && (focused === focusable.at(-1) || !sidebar.contains(focused))) {
         event.preventDefault();
         focusable[0]?.focus();
       }

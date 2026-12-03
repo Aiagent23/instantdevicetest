@@ -1,3 +1,5 @@
+import { movementPauseMs, pointerSamples } from "./pointer-samples.js";
+
 const tool = document.body.dataset.tool;
 const $ = (selector) => document.querySelector(selector);
 
@@ -250,15 +252,14 @@ function initMovement() {
 
   pad.addEventListener("pointermove", (event) => {
     if (!active || event.pointerType !== "mouse") return;
-    const samples = typeof event.getCoalescedEvents === "function" ? event.getCoalescedEvents() : [];
-    const source = samples.length ? samples : [event];
-    if (samples.length) usedCoalesced = true;
+    const source = pointerSamples(event);
+    if (source[0] !== event) usedCoalesced = true;
     for (const sample of source) {
       const timestamp = sample.timeStamp;
       if (!Number.isFinite(timestamp) || timestamp <= 0) continue;
       if (lastTimestamp !== null) {
         const gap = timestamp - lastTimestamp;
-        if (gap > 0 && gap <= 100) {
+        if (gap > 0 && gap <= movementPauseMs) {
           intervalCount += 1;
           durationSum += gap;
         }

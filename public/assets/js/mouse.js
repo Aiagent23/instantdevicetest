@@ -1,3 +1,5 @@
+import { movementPauseMs, pointerSamples } from "./pointer-samples.js";
+
 const pad = document.querySelector("#test-pad");
 const buttonZones = new Map([
   [0, { key: "primary", label: "Primary button" }],
@@ -15,7 +17,7 @@ const mouseTypes = {
   },
   gaming: {
     label: "Gaming Mouse",
-    note: "Gaming mode foregrounds side and extra buttons, short click gaps, click speed, and observed pointer-event cadence. Side-button lock is enabled while you test here.",
+    note: "Gaming mode highlights side and extra buttons, short click gaps, click speed, and browser movement cadence.",
     capability: "Side and extra buttons count only when their events reach this page. Movement cadence and polling values are browser-event estimates, not confirmation of a gaming mouse's hardware report rate.",
   },
   ergonomic: {
@@ -61,11 +63,8 @@ const mouseTypeBadge = document.querySelector("#mouse-type-badge");
 const mouseModeNote = document.querySelector("#mouse-mode-note");
 const mouseCapabilityNote = document.querySelector("#mouse-capability-note");
 const gamingModeToggle = document.querySelector("#gaming-mode-toggle");
-const gamingModeState = document.querySelector("#gaming-mode-state");
 const gamingTelemetry = document.querySelector("#gaming-telemetry");
 const sideNavigationLock = document.querySelector("#side-navigation-lock");
-const navigationLockIcon = document.querySelector("#navigation-lock-icon");
-const navigationLockState = document.querySelector("#navigation-lock-state");
 const clickGapThreshold = document.querySelector("#click-gap-threshold");
 const extraButtonSummary = document.querySelector("#extra-button-summary");
 
@@ -75,7 +74,6 @@ let mouseType = "standard";
 let sideNavigationLocked = false;
 let recentNonMousePointerAt = -Infinity;
 let lastMotionAt = null;
-let lastMotionDelta = null;
 let pendingPointerPosition = null;
 let telemetryFrame = 0;
 let telemetryVisibleUntil = 0;
@@ -139,10 +137,7 @@ function setSideNavigationLock(locked) {
   sideNavigationLocked = Boolean(locked);
   sideNavigationLock.setAttribute("aria-pressed", String(sideNavigationLocked));
   sideNavigationLock.classList.toggle("is-active", sideNavigationLocked);
-  sideNavigationLock.setAttribute("aria-label", sideNavigationLocked ? "Unlock side-button navigation" : "Lock side-button navigation");
   sideNavigationLock.title = sideNavigationLocked ? "Allow side-button navigation" : "Prevent side-button navigation while the pointer is over the test area";
-  navigationLockIcon.textContent = sideNavigationLocked ? "🔒" : "↗";
-  navigationLockState.textContent = sideNavigationLocked ? "On" : "Off";
   updateModeHelper();
 }
 
@@ -153,7 +148,6 @@ function setMouseType(nextType) {
   const gaming = nextType === "gaming";
   gamingModeToggle.setAttribute("aria-pressed", String(gaming));
   gamingModeToggle.classList.toggle("is-active", gaming);
-  gamingModeState.textContent = gaming ? "On" : "Off";
   gamingTelemetry.hidden = !gaming;
   if (gaming && !sideNavigationLocked) setSideNavigationLock(true);
   if (gaming) scheduleTelemetryUpdate();
@@ -383,23 +377,28 @@ function updateTelemetryFrame(frameTime) {
     pendingPointerPosition = null;
   }
 
-  const intervals = [];
+  let intervalCount = 0;
+  let totalTime = 0;
+  let shortest = Infinity;
+  let latestDelta = null;
   for (let index = 1; index < movementTimes.length; index += 1) {
     const delta = movementTimes[index] - movementTimes[index - 1];
-    if (delta > 0) intervals.push(delta);
+    latestDelta = delta > 0 && delta <= movementPauseMs ? delta : null;
+    if (latestDelta === null) continue;
+    intervalCount += 1;
+    totalTime += delta;
+    shortest = Math.min(shortest, delta);
   }
-  if (intervals.length) {
-    const span = movementTimes[movementTimes.length - 1] - movementTimes[0];
-    const averageHz = span > 0 ? intervals.length * 1000 / span : NaN;
-    const minimumInterval = intervals.reduce((minimum, interval) => Math.min(minimum, interval), Infinity);
-    const peakHz = 1000 / minimumInterval;
+  if (intervalCount) {
+    const averageHz = intervalCount * 1000 / totalTime;
+    const peakHz = 1000 / shortest;
     setTextIfChanged("#polling-average", `${averageHz.toFixed(1)} Hz`);
     setTextIfChanged("#polling-peak", `${peakHz.toFixed(1)} Hz`);
   } else {
     setTextIfChanged("#polling-average", "—");
     setTextIfChanged("#polling-peak", "—");
   }
-  setTextIfChanged("#polling-delta", formatMilliseconds(lastMotionDelta));
+  setTextIfChanged("#polling-delta", latestDelta === null ? "—" : formatMilliseconds(latestDelta));
   setTextIfChanged("#primary-cps", `${primaryClickTimes.length.toFixed(1)} CPS`);
 
   if (now < telemetryVisibleUntil) telemetryFrame = requestAnimationFrame(updateTelemetryFrame);
@@ -411,25 +410,14 @@ function scheduleTelemetryUpdate(now = performance.now()) {
 }
 
 function addMovementSamples(event) {
-  let samples = [event];
-  try {
-    const coalesced = event.getCoalescedEvents?.();
-    if (coalesced?.length) samples = coalesced;
-  } catch { /* Some browsers expose the method but decline the request. */ }
-
-  const eventTimestamp = eventTime(event);
-  if (samples.length === 0 || eventTime(samples[samples.length - 1]) !== eventTimestamp) samples.push(event);
-  for (const sample of samples) {
+  for (const sample of pointerSamples(event)) {
     const timestamp = eventTime(sample);
     if (lastMotionAt !== null && timestamp <= lastMotionAt) continue;
-    if (lastMotionAt !== null) {
-      lastMotionDelta = timestamp - lastMotionAt;
-      movementTimes.push(timestamp);
-    } else movementTimes.push(timestamp);
+    movementTimes.push(timestamp);
     lastMotionAt = timestamp;
   }
   trimToLimit(movementTimes, maximumMovementSamples);
-  scheduleTelemetryUpdate(eventTimestamp);
+  scheduleTelemetryUpdate();
 }
 
 function handlePointerMove(event) {
@@ -497,7 +485,6 @@ document.querySelector("#reset-button").addEventListener("click", () => {
   movementTimes.length = 0;
   primaryClickTimes.length = 0;
   lastMotionAt = null;
-  lastMotionDelta = null;
   pendingPointerPosition = null;
   telemetryVisibleUntil = 0;
   if (telemetryFrame) cancelAnimationFrame(telemetryFrame);

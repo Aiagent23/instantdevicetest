@@ -43,6 +43,8 @@ Laptop / Low-profile and Mac profiles. Profiles update the visual reference and 
 TKL and Compact hide the number pad, Gaming highlights common control keys, and Mac changes modifier labels.
 These profiles do not claim to identify hardware or measure switch, polling or rollover specifications.
 
+The Dictaphone offers **Download original** and **Prepare MP3** after recording. MP3 export converts the voice note to mono on the visitor's device and keeps the original available. The encoder loads only when requested. Versioned audio libraries, source and license information are listed in `public/assets/vendor/NOTICES.txt`.
+
 ## Local preview on Windows
 
 Python 3.12 is installed on the owner’s PC. In PowerShell, stop any previous preview with Ctrl+C, then run:
@@ -72,16 +74,16 @@ Invoke-WebRequest http://127.0.0.1:8000 -UseBasicParsing
 
 ## Release items still needing owner details
 
-- **Domain:** chosen as `https://instantdevicetest.com/`. Canonical URLs, `public/sitemap.xml` and `public/robots.txt` use this origin. DNS, domain ownership and the deployed HTTPS site have not been verified.
-- **Contact email:** the owner wants a business email on the Contact page, but has not supplied the address yet. The public page says that contact details will be added before launch.
-- **Terms and Privacy:** review the visitor-facing copy and identify the chosen hosting provider before publication.
+- **Domain and hosting:** the production URL is `https://instantdevicetest.com/` on Cloudflare Pages. Canonical URLs, `public/sitemap.xml` and `public/robots.txt` use this origin.
+- **Contact email:** `support@instantdevicetest.com` is the public support address. Cloudflare Email Routing forwards it to the verified `instantdevicetest@gmail.com` destination.
+- **Terms and Privacy:** review visitor-facing copy when site practices change.
 - **Production review:** confirm HTTPS, direct routes, the 404 response and access for search crawlers on the chosen host. Finish the hands-on checks above.
 
-The working public name is **Hardware Lab**. The code has no analytics, ad scripts, commercial links or empty ad boxes. If any are added later, update the privacy information and add required disclosures before activation. The site is locally prepared for a later AdSense review; it is not yet launch-ready because the business email, hosting configuration, DNS and production checks are still pending. AdSense review and approval are Google's decision, and no revenue level is guaranteed.
+The working public name is **Hardware Lab**. The code has no analytics, ad scripts, commercial links or empty ad boxes. If any are added later, update the privacy information and add required disclosures before activation. Finish the contact and production checks before requesting AdSense review. AdSense review and approval are Google's decision, and no revenue level is guaranteed.
 
 ## Google AdSense preparation
 
-1. After the business email and hosting are chosen, add the contact address and verify DNS, production routes, HTTPS, robots.txt and sitemap at the live domain. The seven labs now include examples of how to interpret results, repeat a measurement and compare devices. [Google’s page-readiness guidance](https://support.google.com/adsense/answer/7299563)
+1. Verify the public contact address and production routes, HTTPS, robots.txt and sitemap at the live domain. The seven labs now include examples of how to interpret results, repeat a measurement and compare devices. [Google’s page-readiness guidance](https://support.google.com/adsense/answer/7299563)
 2. Add the public site in AdSense. Use the verification meta tag from your own account if available, publish it, verify ownership and request review. Google makes the approval decision. Add the account-provided seller record at the domain root as `/ads.txt` when available. [Site verification](https://support.google.com/adsense/answer/12169212) · [Ads.txt guide](https://support.google.com/adsense/answer/12171612)
 3. Before serving ads, update Privacy with the actual providers, cookies, data use and choices. Configure the appropriate consent flow, including a Google-certified CMP for personalized advertising in the EEA, UK and Switzerland. Check consent and withdrawal on the deployed site. [Google Publisher Policies](https://support.google.com/adsense/answer/10502938) · [Google’s CMP requirements](https://support.google.com/adsense/answer/13554116)
 4. Keep the click-speed pad, button diagrams, keyboard capture, device controls, guide navigation, camera preview and recording download clear of advertising. Start with manually reviewed placements in substantive reading content, away from active testing. Review mobile layout before enabling any automatic formats; Google cautions against ad placements that can be confused with navigation, controls or downloads. [Ad placement policies](https://support.google.com/adsense/answer/1346295)

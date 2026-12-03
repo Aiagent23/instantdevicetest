@@ -77,6 +77,8 @@ if (mobileTool === "mobile-orientation") {
   const orientationEvent = window.DeviceOrientationEvent;
   const startButton = document.querySelector("#orientation-start");
   const stopButton = document.querySelector("#orientation-stop");
+  const orientationState = document.querySelector("#orientation-state");
+  const orientationStatus = document.querySelector("#orientation-status");
   let listening = false;
   let requestGeneration = 0;
 
@@ -89,12 +91,15 @@ if (mobileTool === "mobile-orientation") {
     document.querySelector("#pixel-ratio").textContent = Number.isFinite(devicePixelRatio) ? devicePixelRatio.toFixed(2) + "×" : "Unavailable";
   }
   function updateAngles(event) {
+    let hasAngles = false;
     for (const [key, id] of [["alpha", "#angle-alpha"], ["beta", "#angle-beta"], ["gamma", "#angle-gamma"]]) {
       const value = event[key];
+      hasAngles ||= Number.isFinite(value);
       document.querySelector(id).textContent = Number.isFinite(value) ? value.toFixed(1) + "°" : "Unavailable";
     }
-    document.querySelector("#orientation-state").textContent = "Device angles active";
-    document.querySelector("#orientation-status").textContent = "Device angle events are arriving. Values are browser-reported, not calibrated measurements.";
+    orientationState.textContent = hasAngles ? "Device angles active" : "Device angles unavailable";
+    const message = hasAngles ? "Device angle events are arriving. Use these browser readings as a rough guide." : "The browser is sending orientation events without angle values. Screen readings remain available.";
+    if (orientationStatus.textContent !== message) orientationStatus.textContent = message;
   }
   function stopOrientation(message = "Sensor updates stopped.") {
     requestGeneration += 1;
