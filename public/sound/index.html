@@ -4,22 +4,28 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8821568138584703" crossorigin="anonymous"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Play short, quiet, locally generated left-channel, right-channel and both-channel tones and record what you hear.">
+<meta name="description" content="Test left and right audio channels on your speakers or headphones. Play a short tone on either side or both in your browser without installing software.">
 <link rel="canonical" href="https://instantdevicetest.com/sound/">
 <meta name="theme-color" content="#ffffff">
-<title>Speaker Test — Check Left and Right Audio — Hardware Lab</title>
+<title>Speaker Test | Instant Device Test</title>
 <script src="/assets/js/theme.js"></script>
 <script type="module" src="/assets/js/sidebar.js"></script>
     <link rel="stylesheet" href="/assets/css/site.css">
 <script type="module" src="/assets/js/sound.js"></script><script type="module" src="/assets/js/flows.js"></script>
+<meta property="og:title" content="Speaker Test | Instant Device Test">
+<meta property="og:description" content="Test left and right audio channels on your speakers or headphones. Play a short tone on either side or both in your browser without installing software.">
+<meta property="og:url" content="https://instantdevicetest.com/sound/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Speaker Test","description":"Test left and right audio channels on your speakers or headphones. Play a short tone on either side or both in your browser without installing software.","url":"https://instantdevicetest.com/sound/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (Browser-Based)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body data-tool="sound">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><div class="header-inner">
-  <a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <a class="brand" href="/" aria-label="Instant Device Test home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Instant Device <strong>Test</strong></span></a>
   <nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav>
 </div></header>
-<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#labs">Labs</a><span aria-hidden="true">/</span><span aria-current="page">Speakers and headphones test</span></nav><section class="tool-intro" aria-labelledby="tool-title"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> HARDWARE LAB / CHECK</p><h1 id="tool-title">Speakers and headphones test</h1><p class="tool-lede">Start with a comfortable volume. Choose Left, Right or Both; playback stops automatically after a short tone and you can stop it immediately.</p></div><div class="connection-badge"><i></i><span>Ready to start</span></div></section><section class="instrument-panel" id="speaker-page" aria-labelledby="speaker-panel-title"><div class="panel-heading"><div><p class="panel-kicker">LOCAL WEB AUDIO</p><h2 id="speaker-panel-title">Play a quiet channel check</h2></div><span class="panel-counter">No microphone access</span></div>
+<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#labs">Labs</a><span aria-hidden="true">/</span><span aria-current="page">Speakers and headphones test</span></nav><section class="tool-intro" aria-labelledby="tool-title"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> INSTANT DEVICE TEST / CHECK</p><h1 id="tool-title">Speakers and headphones test</h1><p class="tool-lede">Start with a comfortable volume. Choose Left, Right or Both; playback stops automatically after a short tone and you can stop it immediately.</p></div><div class="connection-badge"><i></i><span>Ready to start</span></div></section><section class="instrument-panel" id="speaker-page" aria-labelledby="speaker-panel-title"><div class="panel-heading"><div><p class="panel-kicker">LOCAL WEB AUDIO</p><h2 id="speaker-panel-title">Play a quiet channel check</h2></div><span class="panel-counter">No microphone access</span></div>
   <p id="speaker-status" class="tool-status" role="status" aria-live="polite">Start at a comfortable volume. A short tone plays only after you choose a channel.</p>
   <div class="control-row"><button class="button button-dark" data-channel="left" type="button">Play left</button><button class="button button-dark" data-channel="right" type="button">Play right</button><button class="button button-dark" data-channel="both" type="button">Play both</button><button class="button button-secondary" id="speaker-stop" type="button">Stop</button><label for="speaker-volume">Tone level<input id="speaker-volume" type="range" min="2" max="30" value="12"><output id="speaker-volume-value">12%</output></label></div>
   <div class="channel-visual" aria-label="Left and right speaker channels"><div><span aria-hidden="true">◖</span><strong>LEFT</strong><small>digital channel 1</small></div><div><span aria-hidden="true">◗</span><strong>RIGHT</strong><small>digital channel 2</small></div></div>
@@ -36,7 +42,7 @@
 </section>
 <section class="troubleshoot-section" aria-labelledby="trouble-title"><div><p class="eyebrow">IF THE RESULT LOOKS ODD</p><h2 id="trouble-title">Try this next</h2></div><ul><li>Check the operating-system output device and mute setting.</li><li>Try headphones and speakers separately to identify which output path differs.</li><li>If left and right sound reversed, inspect cable orientation, OS balance and app channel settings.</li></ul></section><section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>Does this request my microphone?</summary><p>No. The speaker test uses Web Audio only and never requests microphone access.</p></details><details><summary>Why is the page asking what I heard?</summary><p>A browser can generate and route a signal but cannot confirm that it reached your ears.</p></details><details><summary>Why is the sound quiet?</summary><p>The default is intentionally modest. Raise the level only if comfortable; the browser or device volume may also limit output.</p></details></div></section><section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">Related checks</h2></div><div><a class="button button-dark" href="/microphone/">Microphone check </a><a class="button button-dark" href="/webcam/">Webcam check </a><a class="button button-dark" href="/sound/?flow=call">Get ready for a call guide </a></div></section></main>
 <footer class="site-footer"><div class="wrap footer-inner">
-  <a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <a class="brand brand-footer" href="/" aria-label="Instant Device Test home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Instant Device <strong>Test</strong></span></a>
   <p>Small, clear checks for the gear you already own.</p>
   <nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
 </div></footer>

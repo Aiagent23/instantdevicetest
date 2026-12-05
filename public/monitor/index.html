@@ -4,22 +4,28 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8821568138584703" crossorigin="anonymous"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Inspect solid colors, gray fields and a grayscale gradient, then optionally estimate browser animation-frame cadence.">
+<meta name="description" content="Check your monitor with solid colors and gray fields that make pixel defects easier to spot. Sample browser frame timing without installing software.">
 <link rel="canonical" href="https://instantdevicetest.com/monitor/">
 <meta name="theme-color" content="#ffffff">
-<title>Monitor Screen Test — Hardware Lab</title>
+<title>Monitor Test | Instant Device Test</title>
 <script src="/assets/js/theme.js"></script>
 <script type="module" src="/assets/js/sidebar.js"></script>
     <link rel="stylesheet" href="/assets/css/site.css">
 <script type="module" src="/assets/js/monitor.js"></script><script type="module" src="/assets/js/flows.js"></script>
+<meta property="og:title" content="Monitor Test | Instant Device Test">
+<meta property="og:description" content="Check your monitor with solid colors and gray fields that make pixel defects easier to spot. Sample browser frame timing without installing software.">
+<meta property="og:url" content="https://instantdevicetest.com/monitor/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Monitor Test","description":"Check your monitor with solid colors and gray fields that make pixel defects easier to spot. Sample browser frame timing without installing software.","url":"https://instantdevicetest.com/monitor/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (Browser-Based)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body data-tool="monitor">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header"><div class="header-inner">
-  <a class="brand" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <a class="brand" href="/" aria-label="Instant Device Test home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Instant Device <strong>Test</strong></span></a>
   <nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/#labs">All tests</a><a class="nav-link" href="/about/">About</a><button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode" hidden><span aria-hidden="true"></span></button></nav>
 </div></header>
-<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#labs">Labs</a><span aria-hidden="true">/</span><span aria-current="page">Monitor inspection</span></nav><section class="tool-intro" aria-labelledby="tool-title"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> HARDWARE LAB / CHECK</p><h1 id="tool-title">Monitor inspection</h1><p class="tool-lede">Step through steady color patterns and inspect the panel with your eyes. The page cannot identify a physical pixel defect for you.</p></div><div class="connection-badge"><i></i><span>Ready to start</span></div></section><section class="instrument-panel" aria-labelledby="monitor-panel-title"><div class="panel-heading"><div><p class="panel-kicker">USER-STEPPED INSPECTION</p><h2 id="monitor-panel-title">Look at one steady pattern at a time</h2></div><span class="panel-counter" id="pattern-step">1 of 9</span></div>
+<main class="tool-page wrap" id="main-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#labs">Labs</a><span aria-hidden="true">/</span><span aria-current="page">Monitor inspection</span></nav><section class="tool-intro" aria-labelledby="tool-title"><div><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> INSTANT DEVICE TEST / CHECK</p><h1 id="tool-title">Monitor inspection</h1><p class="tool-lede">Step through steady color patterns and inspect the panel with your eyes. The page cannot identify a physical pixel defect for you.</p></div><div class="connection-badge"><i></i><span>Ready to start</span></div></section><section class="instrument-panel" aria-labelledby="monitor-panel-title"><div class="panel-heading"><div><p class="panel-kicker">USER-STEPPED INSPECTION</p><h2 id="monitor-panel-title">Look at one steady pattern at a time</h2></div><span class="panel-counter" id="pattern-step">1 of 9</span></div>
   <p id="monitor-status" class="tool-status" role="status" aria-live="polite">Solid red displayed. Use the arrows to step through steady patterns.</p>
   <div id="pattern-stage" class="pattern-stage" tabindex="0" aria-label="Monitor inspection pattern. Use previous and next controls, or arrow keys while focused."><div id="pattern-screen" class="pattern-screen" data-pattern="red"></div><div class="pattern-overlay"><strong id="pattern-name">Solid red</strong><button class="button button-secondary" id="pattern-restore" type="button" hidden>Restore controls</button></div>
     <div id="pattern-controls" class="pattern-controls"><button class="button button-secondary" id="pattern-prev" type="button" aria-label="Previous pattern">Previous</button><button class="button button-dark" id="pattern-next" type="button">Next pattern</button><button class="button button-secondary" id="pattern-hide" type="button">Hide controls</button><button class="button button-secondary" id="pattern-fullscreen" type="button">Enter fullscreen</button></div></div>
@@ -39,7 +45,7 @@
 </section>
 <section class="troubleshoot-section" aria-labelledby="trouble-title"><div><p class="eyebrow">IF THE RESULT LOOKS ODD</p><h2 id="trouble-title">Try this next</h2></div><ul><li>Clean the panel gently and check the same area with more than one solid color.</li><li>Try a second device or viewing angle before deciding an artifact is on the panel.</li><li>If a pattern never fills the panel, exit fullscreen or try another browser.</li></ul></section><section class="faq-section" aria-labelledby="faq-title"><div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div><div class="faq-list"><details><summary>Can the page find a dead pixel automatically?</summary><p>No. Only you can judge what you see on the physical display.</p></details><details><summary>Why is the frame rate different from my monitor setting?</summary><p>The test measures browser animation callbacks. Compositing, load and power settings can make that differ from panel refresh.</p></details><details><summary>Can I leave the controls hidden?</summary><p>Yes. Use Restore controls, arrow keys while the stage is focused, or Escape to leave fullscreen.</p></details></div></section><section class="next-tools" aria-labelledby="next-title"><div><p class="eyebrow">KEEP GOING</p><h2 id="next-title">Related checks</h2></div><div><a class="button button-dark" href="/keyboard/">Keyboard test </a><a class="button button-dark" href="/controller/">Controller test </a><a class="button button-dark" href="/mouse/">Mouse overview </a></div></section></main>
 <footer class="site-footer"><div class="wrap footer-inner">
-  <a class="brand brand-footer" href="/" aria-label="Hardware Lab home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Hardware <strong>Lab</strong></span></a>
+  <a class="brand brand-footer" href="/" aria-label="Instant Device Test home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Instant Device <strong>Test</strong></span></a>
   <p>Small, clear checks for the gear you already own.</p>
   <nav class="footer-links" aria-label="Site information"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
 </div></footer>

@@ -31,13 +31,13 @@
   const sidebar = document.createElement("aside");
   sidebar.id = "site-sidebar";
   sidebar.className = "site-sidebar";
-  sidebar.setAttribute("aria-label", "Hardware Lab navigation");
+  sidebar.setAttribute("aria-label", "Instant Device Test navigation");
   const top = document.createElement("div");
   top.className = "sidebar-top";
   const heading = document.createElement("a");
   heading.className = "sidebar-brand";
   heading.href = "/";
-  heading.innerHTML = '<span class="sidebar-brand-mark" aria-hidden="true">H</span><span class="sidebar-brand-label">Hardware <strong>Lab</strong></span>';
+  heading.innerHTML = '<span class="sidebar-brand-mark" aria-hidden="true">I</span><span class="sidebar-brand-label">Instant Device <strong>Test</strong></span>';
   const close = document.createElement("button");
   close.className = "sidebar-close";
   close.type = "button";
