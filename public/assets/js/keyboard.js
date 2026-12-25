@@ -46,7 +46,8 @@ if (pad) {
     },
   };
   const held = new Set();
-  const touched = new Set();
+  // Aggregate by physical key only. Keep the list sorted, without a typing timeline.
+  const touched = new Map();
   const lastReleased = new Map();
   const chatterCounts = new Map();
   let armed = false;
@@ -97,9 +98,11 @@ if (pad) {
       item.textContent = "No keys recorded this run.";
       touchedList.append(item);
     } else {
-      [...touched].sort().forEach((code) => {
+      [...touched.keys()].sort().forEach((code) => {
         const item = document.createElement("li");
-        item.textContent = code + (chatterCounts.has(code) ? " · " + chatterCounts.get(code) + " quick repeat(s)" : "");
+        const count = touched.get(code);
+        item.textContent = code + " · " + count + (count === 1 ? " press" : " presses")
+          + (chatterCounts.has(code) ? " · quick re-presses: " + chatterCounts.get(code) : "");
         touchedList.append(item);
       });
     }
@@ -108,7 +111,7 @@ if (pad) {
   }
 
   function renderMissingCodes() {
-    const missing = [...touched].filter((code) => {
+    const missing = [...touched.keys()].filter((code) => {
       const keycap = document.querySelector('[data-key-code="' + CSS.escape(code) + '"]');
       return !keycap || Boolean(keycap.closest("[hidden]"));
     });
@@ -185,7 +188,7 @@ if (pad) {
       if (interval > 0 && interval < threshold) chatterCounts.set(event.code, (chatterCounts.get(event.code) || 0) + 1);
     }
     held.add(event.code);
-    touched.add(event.code);
+    touched.set(event.code, (touched.get(event.code) || 0) + 1);
     maximumHeld = Math.max(maximumHeld, held.size);
     const visualKey = document.querySelector('[data-key-code="' + CSS.escape(event.code) + '"]');
     if (visualKey && !visualKey.closest("[hidden]")) visualKey.classList.add("is-down");

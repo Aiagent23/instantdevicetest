@@ -2,17 +2,41 @@ const flows = {
   desk: {
     title: "Check my desk setup",
     steps: [
-      { path: "/mouse/", name: "Mouse" },
-      { path: "/keyboard/", name: "Keyboard" },
-      { path: "/monitor/", name: "Monitor" },
+      {
+        path: "/mouse/", name: "Mouse",
+        check: "Hold the primary button and draw a slow circle inside the pad. Does the button stay lit until you release it?",
+        retry: "Repeat the drag with another mouse on the same surface. Compare the press count and the held highlight.",
+      },
+      {
+        path: "/keyboard/", name: "Keyboard",
+        check: "Start the keyboard check. Hold A and S together, then release A. Look for two held keys, then just S.",
+        retry: "Try each key separately, then reverse the order of the pair. Record which combination loses a key.",
+      },
+      {
+        path: "/monitor/", name: "Monitor",
+        check: "Step through white, black and middle gray. Look for a mark that stays in the same spot on each background.",
+        retry: "View a screenshot on another display. Note whether the mark appears there or stays on the original panel.",
+      },
     ],
   },
   call: {
     title: "Get ready for a call",
     steps: [
-      { path: "/sound/", name: "Speakers" },
-      { path: "/microphone/", name: "Microphone" },
-      { path: "/webcam/", name: "Webcam" },
+      {
+        path: "/sound/", name: "Speakers",
+        check: "At low volume, play Left and Right in turn. Check which side you hear, then play Both.",
+        retry: "Check the selected output, balance and mono setting. Compare headphones with the built-in speakers.",
+      },
+      {
+        path: "/microphone/", name: "Microphone",
+        check: "Start the microphone, choose your call input and count to five. Check that the level falls when you pause, then press Stop.",
+        retry: "Compare the system input meter with the browser meter using the same microphone and phrase.",
+      },
+      {
+        path: "/webcam/", name: "Webcam",
+        check: "Start the camera, check the background and move your hand to check motion. Stop the camera before joining your call.",
+        retry: "Check the camera cover and site permission. Try the same camera in the meeting app after closing the preview.",
+      },
     ],
   },
 };
@@ -73,7 +97,7 @@ function makeReport(selectedFlow, state) {
   const viewport = window.innerWidth + " x " + window.innerHeight;
   const userAgent = String(navigator.userAgent || "Unavailable").replace(/[\u0000-\u001f\u007f]/g, " ");
   const lines = [
-    "Hardware Lab — Guided Setup Summary",
+    "Instant Device Test — Guided Setup Summary",
     "Flow: " + selectedFlow.title,
     "Captured: " + timestamp,
     "Viewport: " + viewport,
@@ -83,8 +107,9 @@ function makeReport(selectedFlow, state) {
   ];
   for (const step of selectedFlow.steps) {
     lines.push("- " + step.name + " (" + step.path + "): " + (state.steps[step.path] || "Not recorded"));
+    if (state.steps[step.path] === "Issue noted") lines.push("  " + step.retry);
   }
-  lines.push("", "This report was created in your browser. Hardware Lab does not upload it.");
+  lines.push("", "This report was created in your browser. Instant Device Test does not upload it.");
   return lines.join("\n");
 }
 
@@ -130,7 +155,7 @@ if (flow && document.querySelector("#main-content")) {
     const copy = makeElement("div", "guide-banner-copy");
     const eyebrow = makeElement("p", "eyebrow", "GUIDED CHECK · " + flow.title.toUpperCase());
     const title = makeElement("strong", "", "Step " + (currentIndex + 1) + " of " + flow.steps.length + " · " + currentStep.name);
-    const note = makeElement("span", "", currentIndex === flow.steps.length - 1 ? "You can finish this check or leave the guide." : "Mark this step, then continue when you are ready.");
+    const note = makeElement("span", "", currentStep.check);
     copy.append(eyebrow, title, note);
 
     const statusFieldset = makeElement("fieldset", "guide-step-status");
@@ -185,15 +210,19 @@ if (flow && document.querySelector("#main-content")) {
     const summaryHeading = makeElement("h2", "", "Summary & export");
     summaryHeading.id = "guide-summary-title";
     summaryHeading.tabIndex = -1;
-    const summaryNote = makeElement("p", "guide-summary-note", "Review each step, then copy or download a plain-text report. The browser details below are added only when you export; they are not saved with your step statuses.");
+    const summaryNote = makeElement("p", "guide-summary-note", "Your choices stay in this tab. Copying or downloading adds the time, window size and browser user agent. The report leaves out readings, notes and recordings.");
     const stepList = makeElement("ol", "guide-summary-steps");
     for (const step of flow.steps) {
       const item = makeElement("li", "guide-summary-step");
       const stepName = makeElement("strong", "", step.name);
-      const route = makeElement("code", "", step.path);
+      const route = makeElement("a", "", "Revisit " + step.name.toLowerCase());
+      route.href = step.path + "?flow=" + flowId;
       const stepStatus = makeElement("span", "guide-summary-status", state.steps[step.path] || "Not recorded");
       stepStatus.dataset.summaryStatus = step.path;
       item.append(stepName, route, stepStatus);
+      const followUp = makeElement("p", "guide-follow-up", step.retry);
+      followUp.hidden = true;
+      item.append(followUp);
       stepList.append(item);
     }
     const summaryActions = makeElement("div", "guide-summary-actions");
@@ -220,6 +249,7 @@ if (flow && document.querySelector("#main-content")) {
       for (const step of flow.steps) {
         const target = summary.querySelector('[data-summary-status="' + step.path + '"]');
         target.textContent = state.steps[step.path] || "Not recorded";
+        target.parentElement.querySelector(".guide-follow-up").hidden = state.steps[step.path] !== "Issue noted";
       }
       setStatusButtons(statusChoices, state.steps[currentStep.path] || "");
     }
@@ -248,7 +278,7 @@ if (flow && document.querySelector("#main-content")) {
       }
       refreshSummary();
       setFeedback(feedback, "Flow progress cleared.");
-      note.textContent = "Flow progress cleared. Choose a status when you are ready.";
+      note.textContent = currentStep.check;
     });
 
     summaryToggle.addEventListener("click", () => {
@@ -278,7 +308,7 @@ if (flow && document.querySelector("#main-content")) {
         objectUrl = URL.createObjectURL(blob);
         const link = makeElement("a");
         link.href = objectUrl;
-        link.download = "hardware-lab-" + flowId + "-report.txt";
+        link.download = "instant-device-test-" + flowId + "-report.txt";
         link.hidden = true;
         document.body.append(link);
         link.click();
@@ -293,6 +323,12 @@ if (flow && document.querySelector("#main-content")) {
 
     // A new flow has no persisted entry until a status is selected. Invalid or
     // blocked storage never prevents this page, its controls, or export from working.
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      const latest = readFlowState(flowId);
+      if (latest.available) state.steps = latest.state.steps;
+      refreshSummary();
+    });
     refreshSummary();
     if (currentIndex === flow.steps.length - 1) summaryToggle.setAttribute("aria-expanded", "true");
   }

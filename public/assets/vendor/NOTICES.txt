@@ -1,4 +1,4 @@
-Hardware Lab audio software credits
+Instant Device Test audio software credits
 
 MP3 export uses LAME via the unmodified lame.min.js browser bundle from
 lamejs 1.2.1 by Alex Zhukov. It is served separately from the site code.

@@ -11,6 +11,35 @@ function formatCount(value) {
   return Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
 
+// Keep comparable completed runs only, in memory for the lifetime of this page.
+function runComparison(output, unit, digits) {
+  const values = [];
+  let group;
+  function clear() {
+    values.length = 0;
+    output.textContent = "";
+    output.hidden = true;
+  }
+  function add(value, key) {
+    if (key !== group) clear();
+    group = key;
+    values.push(value);
+    if (values.length > 3) values.shift();
+    const formatted = values.map(number => number.toFixed(digits));
+    let summary = "Recent runs (" + unit + "): " + formatted.join(" · ") + ". ";
+    if (values.length === 3) {
+      const [low, median, high] = [...values].sort((a, b) => a - b);
+      summary += "Median " + median.toFixed(digits) + " " + unit + ". Range "
+        + low.toFixed(digits) + "–" + high.toFixed(digits) + " " + unit + ".";
+    } else {
+      summary += values.length === 1 ? "Complete two more runs to compare." : "One more run to compare.";
+    }
+    output.hidden = false;
+    output.textContent = summary;
+  }
+  return { add, clear };
+}
+
 function initDoubleClick() {
   const pad = $("#double-pad");
   if (!pad) return;
@@ -86,11 +115,17 @@ function initDoubleClick() {
     $("#finish-run").disabled = true;
     $("#start-run").disabled = false;
     const ms = Number(threshold.value) || 50;
-    writeStatus(status, "Run finished: " + observed + " selected-button presses observed; " + shortCount + " interval(s) were below " + ms + " ms.");
+    buttonSelect.disabled = false;
+    threshold.disabled = false;
+    let advice = "If you pressed ten times, the count matches. If files still open unexpectedly, check the app’s single-click setting.";
+    if (observed < 10) advice = "If you pressed ten times, check the selected button and keep the pointer over the pad for each press.";
+    else if (observed > 10 || shortCount) advice = "If you made ten slow presses, compare the shortest gap with your rhythm and repeat with a second mouse.";
+    writeStatus(status, "Finished with " + observed + " presses. Gaps under " + ms + " ms: " + shortCount + ". " + advice);
   });
 
   $("#reset-run").addEventListener("click", resetRun);
-  threshold.addEventListener("input", render);
+  threshold.addEventListener("input", resetRun);
+  buttonSelect.addEventListener("change", resetRun);
   pad.addEventListener("pointerdown", (event) => {
     nonMousePointer = event.pointerType !== "mouse";
   });
@@ -144,16 +179,23 @@ function initScroll() {
     render();
   }
 
-  function stop(message) {
+  function stop() {
     state.active = false;
     $("#scroll-stop").disabled = true;
-    writeStatus(status, message || "Scroll check stopped. Results remain visible until Reset.");
+    let reading = "Check which direction increased the most, then choose that guide and repeat the motion.";
+    if (!state.up && !state.down) reading = "No vertical events reached the pad. Check the pointer position and try a vertical stroke.";
+    else if (state.direction !== "free") {
+      reading = state.opposite
+        ? state.opposite + " of " + (state.up + state.down) + " vertical events went against the guide. Check the direction in Free scroll before repeating."
+        : "All vertical events matched the guide. Try the other direction next.";
+    }
+    writeStatus(status, reading);
   }
 
   $("#scroll-up-start").addEventListener("click", () => start("up"));
   $("#scroll-down-start").addEventListener("click", () => start("down"));
   $("#scroll-free-start").addEventListener("click", () => start("free"));
-  $("#scroll-stop").addEventListener("click", () => stop());
+  $("#scroll-stop").addEventListener("click", stop);
   $("#scroll-reset").addEventListener("click", () => {
     Object.assign(state, { active: false, direction: "free", up: 0, down: 0, opposite: 0, lastY: 0, lastX: 0, unit: "—" });
     $("#scroll-stop").disabled = true;
@@ -183,6 +225,8 @@ function initMovement() {
   const pad = $("#movement-pad");
   if (!pad) return;
   const status = $("#movement-status");
+  const comparison = runComparison($("#movement-comparison"), "Hz", 1);
+  $("#movement-clear").addEventListener("click", comparison.clear);
   let active = false;
   let startedAt = 0;
   let timer = 0;
@@ -212,7 +256,7 @@ function initMovement() {
     if (cancelled) {
       $("#movement-hz").textContent = "—";
       $("#movement-mean").textContent = "—";
-      writeStatus(status, "Run cancelled because the pointer left the pad or the tab was hidden. Start again to collect a fresh sweep.");
+      writeStatus(status, "Run cancelled because the pointer left the pad or the page lost focus. Start again to collect a fresh sweep.");
       return;
     }
     if (!enough) {
@@ -221,7 +265,9 @@ function initMovement() {
       writeStatus(status, "Not enough movement samples for an estimate. Try one continuous three-second sweep inside the pad.");
       return;
     }
-    $("#movement-hz").textContent = (1000 * intervalCount / durationSum).toFixed(1) + " Hz";
+    const rate = 1000 * intervalCount / durationSum;
+    $("#movement-hz").textContent = rate.toFixed(1) + " Hz";
+    comparison.add(rate, usedCoalesced);
     $("#movement-mean").textContent = (durationSum / intervalCount).toFixed(2) + " ms";
     writeStatus(status, "Estimate ready. This is browser movement event timing, not USB polling rate or end-to-end latency.");
   }
@@ -277,6 +323,8 @@ function initCps() {
   if (!pad) return;
   const status = $("#cps-status");
   const duration = $("#cps-duration");
+  const comparison = runComparison($("#cps-comparison"), "CPS", 2);
+  const prompt = $("#cps-pad strong");
   let phase = "idle";
   let deadline = 0;
   let selectedSeconds = 5;
@@ -292,8 +340,8 @@ function initCps() {
   function finish(cancelled) {
     if (phase !== "running" && phase !== "armed") return;
     stopTimer();
-    const wasRunning = phase === "running";
     phase = "idle";
+    prompt.textContent = "Arm another attempt to start";
     pad.classList.remove("is-active");
     $("#cps-arm").disabled = false;
     $("#cps-stop").disabled = true;
@@ -303,18 +351,18 @@ function initCps() {
       $("#cps-result").textContent = "—";
       return;
     }
-    if (!wasRunning) {
-      writeStatus(status, "Ready. Arm a new attempt; the clock starts on your first click or tap.");
-      return;
-    }
-    $("#cps-result").textContent = (clicks / selectedSeconds).toFixed(2) + " CPS";
-    writeStatus(status, selectedSeconds + "-second " + (runPointerType === "touch" ? "tap" : "click") + " attempt complete: " + clicks + " accepted input(s).");
+    const rate = clicks / selectedSeconds;
+    $("#cps-countdown").textContent = "0.00 s";
+    $("#cps-result").textContent = rate.toFixed(2) + " CPS";
+    comparison.add(rate, selectedSeconds + "-" + runPointerType);
+    writeStatus(status, selectedSeconds + "-second " + (runPointerType === "touch" ? "tap" : "click") + " attempt complete. " + rate.toFixed(2) + " CPS.");
   }
 
   function begin(event) {
     selectedSeconds = Number(duration.value);
-    clicks = 0;
     runPointerType = event.pointerType === "touch" ? "touch" : "mouse";
+    $("#cps-input").textContent = runPointerType === "touch" ? "Touch" : "Mouse";
+    prompt.textContent = runPointerType === "touch" ? "Keep tapping here" : "Keep clicking here";
     phase = "running";
     deadline = event.timeStamp + selectedSeconds * 1000;
     clicks = 1;
@@ -337,6 +385,8 @@ function initCps() {
     clicks = 0;
     selectedSeconds = Number(duration.value);
     phase = "armed";
+    prompt.textContent = "Click or tap to begin";
+    $("#cps-input").textContent = "—";
     duration.disabled = true;
     $("#cps-count").textContent = "0";
     $("#cps-countdown").textContent = selectedSeconds.toFixed(2) + " s";
@@ -347,8 +397,11 @@ function initCps() {
     writeStatus(status, "Armed. The first primary mouse press or tap inside the pad starts the clock.");
   });
   $("#cps-stop").addEventListener("click", () => finish(true));
-  $("#cps-reset").addEventListener("click", () => {
+  function reset() {
     finish(true);
+    comparison.clear();
+    prompt.textContent = "Arm an attempt first";
+    $("#cps-input").textContent = "—";
     phase = "idle";
     $("#cps-count").textContent = "0";
     $("#cps-countdown").textContent = "—";
@@ -356,7 +409,9 @@ function initCps() {
     $("#cps-stop").disabled = true;
     $("#cps-arm").disabled = false;
     writeStatus(status, "Ready. Choose a duration and arm a new attempt.");
-  });
+  }
+  duration.addEventListener("change", reset);
+  $("#cps-reset").addEventListener("click", reset);
   pad.addEventListener("pointerdown", (event) => {
     if (!["touch", "mouse"].includes(event.pointerType) || event.button !== 0 || !event.isPrimary) return;
     if (phase === "running" && runPointerType !== event.pointerType) return;

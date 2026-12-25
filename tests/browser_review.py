@@ -7,11 +7,13 @@ import json
 import os
 import sys
 import threading
+from datetime import datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
 
 try:
     from playwright.sync_api import sync_playwright
@@ -24,6 +26,8 @@ except ImportError:
     axe_playwright_python = None
 
 ROOT = Path(__file__).resolve().parents[1] / "public"
+ORIGIN = "https://instantdevicetest.com"
+PUBLISHER = "pub-8821568138584703"
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -45,11 +49,30 @@ class LocalLinks(HTMLParser):
         self.ids = set()
         self.links = []
         self.h1_count = 0
+        self.main_count = 0
+        self.labels = set()
+        self.canonicals = []
+        self.publisher_ids = []
+        self.noindex = False
+        self.is_tool = False
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
         if tag.lower() == "h1":
             self.h1_count += 1
+        if tag == "main":
+            self.main_count += 1
+        if tag == "body":
+            self.is_tool = "data-tool" in fields
+        if tag == "link" and fields.get("rel") == "canonical":
+            self.canonicals.append(fields.get("href"))
+        if tag == "meta" and fields.get("name") == "google-adsense-account":
+            self.publisher_ids.append(fields.get("content"))
+        if tag == "meta" and fields.get("name") == "robots":
+            self.noindex = "noindex" in fields.get("content", "").lower()
+        self.labels.update(fields.get("aria-labelledby", "").split())
+        if tag == "label" and fields.get("for"):
+            self.labels.add(fields["for"])
         if "id" in fields:
             assert fields["id"] not in self.ids, fields["id"]
             self.ids.add(fields["id"])
@@ -60,12 +83,37 @@ class LocalLinks(HTMLParser):
 
 def check_links():
     documents = {}
+    expected_urls = set()
+    guides = set()
     for path in ROOT.rglob("*.html"):
         parser = LocalLinks()
         parser.feed(path.read_text(encoding="utf-8"))
         assert parser.h1_count == 1, (path, "expected exactly one h1")
+        assert parser.main_count == 1 and "main-content" in parser.ids, path
+        assert parser.labels <= parser.ids, (path, "missing label targets", parser.labels - parser.ids)
         assert "/assets/js/sidebar.js" in parser.links, (path, "missing shared navigation")
+        route = "/" + path.relative_to(ROOT).as_posix().removesuffix("index.html")
+        if path.name == "404.html":
+            assert parser.noindex and not parser.publisher_ids, path
+        else:
+            assert not parser.noindex and parser.canonicals == [ORIGIN + route], path
+            assert parser.publisher_ids == ["ca-" + PUBLISHER], path
+            expected_urls.add(ORIGIN + route)
+        loaders = [link for link in parser.links if "adsbygoogle.js" in link]
+        expected_loader = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-" + PUBLISHER
+        assert loaders == ([expected_loader] if route == "/" else []), (path, "unexpected AdSense script")
+        if parser.is_tool or "diagnosis" in parser.ids:
+            assert "diagnosis" in parser.ids and "#diagnosis" in parser.links, path
+            guides.add(route + "#diagnosis")
         documents[path] = parser
+    home = documents[ROOT / "index.html"]
+    assert {link for link in home.links if link.endswith("/#diagnosis")} == guides
+    locations = [node.text for node in ElementTree.parse(ROOT / "sitemap.xml").iterfind("{*}url/{*}loc")]
+    assert sorted(locations) == sorted(expected_urls), "sitemap and canonical URLs differ"
+    robots = (ROOT / "robots.txt").read_text(encoding="utf-8").splitlines()
+    assert {"User-agent: *", "Allow: /", "Sitemap: " + ORIGIN + "/sitemap.xml"} <= set(robots)
+    sellers = (ROOT / "ads.txt").read_text(encoding="utf-8").splitlines()
+    assert f"google.com, {PUBLISHER}, DIRECT, f08c47fec0942fa0" in sellers
     for path, doc in documents.items():
         for link in doc.links:
             target = urlsplit(urljoin("/" + path.relative_to(ROOT).as_posix(), link))
@@ -298,7 +346,11 @@ def check_guided_flows(browser, url):
         report = page.evaluate("window.__copiedReport")
         assert "Flow: Check my desk setup" in report
         assert "Viewport: 320 x 760" in report
-        assert "User agent:" in report and "Captured: 2026-" in report
+        assert "User agent:" in report
+        datetime.strptime(report.split("Captured: ")[1].splitlines()[0], "%Y-%m-%dT%H:%M:%S.%fZ")
+        follow_up = page.locator(".guide-follow-up:visible")
+        assert follow_up.count() == 1 and "reverse the order" in follow_up.inner_text()
+        assert follow_up.inner_text() in report
         assert "Mouse (/mouse/): Passed" in report
         assert "Keyboard (/keyboard/): Issue noted" in report
         assert "Webcam" not in report
@@ -316,7 +368,7 @@ def check_guided_flows(browser, url):
         }""")
         page.get_by_role("button", name="Copy summary").click()
         page.wait_for_function("document.querySelector('.guide-summary-feedback').textContent.includes('copied')")
-        assert page.evaluate("window.__fallbackReport.includes('Hardware Lab — Guided Setup Summary')")
+        assert page.evaluate("window.__fallbackReport.includes('Instant Device Test — Guided Setup Summary')")
 
         with page.expect_download() as download_info:
             page.evaluate("""() => {
@@ -326,7 +378,7 @@ def check_guided_flows(browser, url):
             }""")
             page.get_by_role("button", name="Download report (.txt)").click()
         download = download_info.value
-        assert download.suggested_filename == "hardware-lab-desk-report.txt"
+        assert download.suggested_filename == "instant-device-test-desk-report.txt"
         assert len(page.evaluate("window.__revokedReportUrls")) == 1, "download object URL is revoked after click"
         downloaded = Path(download.path()).read_text(encoding="utf-8")
         assert "Keyboard (/keyboard/): Issue noted" in downloaded
@@ -375,7 +427,7 @@ def check_guided_flows(browser, url):
         blocked.get_by_role("button", name="Summary & export").click()
         with blocked.expect_download() as blocked_download_info:
             blocked.get_by_role("button", name="Download report (.txt)").click()
-        assert blocked_download_info.value.suggested_filename == "hardware-lab-desk-report.txt"
+        assert blocked_download_info.value.suggested_filename == "instant-device-test-desk-report.txt"
 
 
 def check_labs(page, url):
@@ -395,7 +447,12 @@ def check_labs(page, url):
     page.goto(url + "/keyboard/")
     page.click("#keyboard-arm")
     page.keyboard.press("a")
-    assert "KeyA" in page.inner_text("#touched-keys")
+    assert "KeyA · 1 press" in page.inner_text("#touched-keys")
+    page.keyboard.down("a")
+    page.keyboard.down("a")
+    page.keyboard.up("a")
+    assert "KeyA · 2 presses" in page.inner_text("#touched-keys")
+    assert "Yes" in page.inner_text("#repeat-indicator")
     for profile, label, hide_numpad in (
         ("office", "Full-size / Office", False),
         ("gaming", "Gaming / Mechanical", False),
@@ -442,19 +499,35 @@ def check_labs(page, url):
     page.locator("#double-pad").click(click_count=2)
     page.click("#finish-run")
     assert page.inner_text("#observed-count") == "2"
+    page.select_option("#threshold", "75")
+    assert page.inner_text("#observed-count") == "0"
     page.goto(url + "/mouse/scroll/")
     page.click("#scroll-down-start")
     for delta in (5, 5, -5):
         page.locator("#scroll-pad").dispatch_event("wheel", {"deltaY": delta})
     assert page.inner_text("#scroll-opposite") == "1"
+    page.click("#scroll-stop")
+    assert "1 of 3" in page.inner_text("#scroll-status")
     page.goto(url + "/mouse/cps/")
     page.select_option("#cps-duration", "1")
     page.click("#cps-arm")
     page.locator("#cps-pad").click(click_count=2)
     page.wait_for_function("document.querySelector('#cps-result').textContent === '2.00 CPS'")
+    for count in (3, 1):
+        page.click("#cps-arm")
+        page.locator("#cps-pad").click(click_count=count)
+        page.wait_for_function("document.querySelector('#cps-result').textContent.endsWith(' CPS')")
+    comparison = page.inner_text("#cps-comparison")
+    assert "Median 2.00 CPS" in comparison and "1.00–3.00 CPS" in comparison
+    page.click("#cps-arm")
+    page.click("#cps-stop")
+    assert page.inner_text("#cps-comparison") == comparison
+    page.select_option("#cps-duration", "5")
+    assert page.locator("#cps-comparison").is_hidden()
     page.goto(url + "/mouse/movement-rate/")
     page.click("#movement-start")
     page.wait_for_function("document.querySelector('#movement-status').textContent.includes('Not enough')")
+    assert page.locator("#movement-comparison").is_hidden()
     page.goto(url + "/controller/")
     page.click("#controller-start")
     assert any(word in page.inner_text("#controller-status").lower() for word in ("no controller", "browser"))
@@ -577,10 +650,16 @@ def check_preferences(browser, url):
         page.locator("#test-pad").click()
         assert page.inner_text("#count-primary") == "1"
         page.goto(url + "/mobile/touch/")
+        page.check("#touch-keep")
         page.locator("#touch-surface").tap()
         assert page.inner_text("#touch-taps") == "1", "a touchscreen tap is counted as a touch contact"
         assert page.inner_text("#touch-max") == "1"
         assert page.inner_text("#touch-live-count") == "0 active contacts"
+        has_marks = "canvas => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(v => v)"
+        assert page.locator("#touch-trail").evaluate(has_marks)
+        page.click("#touch-reset")
+        assert not page.locator("#touch-trail").evaluate(has_marks)
+        assert page.inner_text("#touch-taps") == "0"
         page.get_by_role("button", name="Dark mode").click()
         page.goto(url + "/keyboard/")
         assert page.locator("html").get_attribute("data-theme") == "dark"
@@ -699,7 +778,7 @@ def check_virtual_media(browser, url):
                 }"""), "MP3 must contain decodable mono audio"
                 with page.expect_download() as saved:
                     mp3.click()
-                assert saved.value.suggested_filename == "hardware-lab-voice-note.mp3"
+                assert saved.value.suggested_filename == "instant-device-test-voice-note.mp3"
                 assert page.locator("#recording-download").get_attribute("href") == original
                 page.evaluate("""() => {
                   dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true}));
@@ -719,10 +798,10 @@ def check_virtual_media(browser, url):
 def main():
     check_links()
     if len(sys.argv) > 1 and sys.argv[1] == "--links":
-        print("Static HTML links, headings and shared navigation passed:", len(list(ROOT.rglob("*.html"))), "pages")
+        print("Static structure, links, guides, sitemap, robots and publisher checks passed:", len(list(ROOT.rglob("*.html"))), "pages")
         return
     if sync_playwright is None:
-        raise SystemExit("Install playwright==1.65.3 in the active Python environment to run browser checks. Use --links for dependency-free static checks.")
+        raise SystemExit("Install playwright==1.66.1 in the active Python environment to run browser checks. Use --links for dependency-free static checks.")
     if os.getenv("AUDIT") and axe_playwright_python is None:
         raise SystemExit("AUDIT=1 requires axe-playwright-python==0.1.10 in the active Python environment.")
     name = sys.argv[1]
@@ -737,6 +816,7 @@ def main():
                     browser = getattr(pw, name).launch()
                 print(name, browser.version, flush=True)
                 with browser.new_context(reduced_motion="reduce") as context:
+                    context.route("https://pagead2.googlesyndication.com/**", lambda route: route.abort())
                     page = context.new_page()
                     errors = []
                     page.on("pageerror", lambda error: errors.append(f"{page.url}: {getattr(error, 'stack', str(error))}"))

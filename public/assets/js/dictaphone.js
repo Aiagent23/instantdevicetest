@@ -148,7 +148,7 @@ if (document.body.dataset.tool === "dictaphone") {
     const types = { "audio/mp4": "m4a", "video/mp4": "m4a", "audio/ogg": "ogg", "audio/webm": "webm", "video/webm": "webm", "audio/mpeg": "mp3", "audio/wav": "wav" };
     const extension = types[blob.type.split(";")[0]];
     download.href = objectUrl;
-    download.download = "hardware-lab-voice-note" + (extension ? "." + extension : "");
+    download.download = "instant-device-test-voice-note" + (extension ? "." + extension : "");
     download.textContent = extension ? "Download original (" + extension.toUpperCase() + ")" : "Download original";
     result.hidden = false;
     document.querySelector("#recording-format").textContent = mimeType || "Browser-selected audio";

@@ -37,7 +37,7 @@
   const heading = document.createElement("a");
   heading.className = "sidebar-brand";
   heading.href = "/";
-  heading.innerHTML = '<span class="sidebar-brand-mark" aria-hidden="true">I</span><span class="sidebar-brand-label">Instant Device <strong>Test</strong></span>';
+  heading.innerHTML = '<span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="sidebar-brand-label">Instant Device <strong>Test</strong></span>';
   const close = document.createElement("button");
   close.className = "sidebar-close";
   close.type = "button";

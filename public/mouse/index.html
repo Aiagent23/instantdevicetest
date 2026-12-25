@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8821568138584703" crossorigin="anonymous"></script>
     <meta charset="utf-8">
+    <meta name="google-adsense-account" content="ca-pub-8821568138584703">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Test your mouse buttons, wheel, click timing, and movement in your browser. See which inputs register and compare results without installing anything.">
 <link rel="canonical" href="https://instantdevicetest.com/mouse/">
@@ -45,7 +45,7 @@
         <div>
           <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> MOUSE LAB</p>
           <h1 id="tool-title">Mouse test</h1>
-          <p class="tool-lede">Press each button, roll the wheel and move around the test area. See the inputs your browser receives.</p>
+          <p class="tool-lede">Press each button, roll the wheel and move around the test area. See the inputs your browser receives.</p><a class="diagnosis-link" href="#diagnosis"><span aria-hidden="true">↓</span>Guide · A drag ends before you let go</a>
         </div>
         <div class="connection-badge"><i></i><span>Ready for input</span></div>
       </section>
@@ -213,7 +213,7 @@
   </dl>
 </section>
 <section class="troubleshoot-section" aria-labelledby="trouble-title">
-        <div><p class="eyebrow">IF A BUTTON DOESN’T APPEAR</p><h2 id="trouble-title">Try these checks</h2></div>
+        <div><h2 id="trouble-title">When a button is missing</h2></div>
         <ul>
           <li>Keep the pointer over the test pad and press the button once, then release it.</li>
           <li>Close software that remaps or captures mouse buttons, then compare in another browser.</li>
@@ -221,7 +221,21 @@
         </ul>
       </section>
 
-      <section class="faq-section" aria-labelledby="faq-title">
+
+<section class="diagnosis" id="diagnosis" aria-labelledby="diagnosis-title">
+  <div>
+    <p class="eyebrow">Troubleshooting</p>
+    <h2 id="diagnosis-title">A drag ends before you let go</h2>
+    <p>Hold the primary button in the middle of the pad. Move slowly in a small circle for five seconds, keeping the pointer inside the pad. Watch the held button’s fill and the primary count before you lift your finger. The log records presses. The outline marks the last button pressed and can remain after release.</p>
+    <a href="#main-content">Back to the tool ↑</a>
+  </div>
+  <div>
+    <h3>What did you notice?</h3>
+    <details><summary>The highlight goes out early</summary><p>Check whether the primary count increases again during the hold. Repeat with the mouse on a different surface. If the pointer skips but the button stays down, investigate tracking separately with the <a href="/mouse/movement-rate/">movement check</a>.</p></details>
+    <details><summary>The hold stays steady</summary><p>Drag a selection through a short paragraph in the app where the problem started. If the selection drops only there, check that app’s drag settings. If a single press also opens files twice, try the <a href="/mouse/double-click/#diagnosis">ten-click comparison</a>.</p></details>
+  </div>
+</section>
+<section class="faq-section" aria-labelledby="faq-title">
         <div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div>
         <div class="faq-list">
           <details><summary>Does this confirm the mouse hardware is working?</summary><p>It shows input events received by this browser page. A physical switch or sensor diagnosis needs additional checks.</p></details>

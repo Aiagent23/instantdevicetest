@@ -4,26 +4,52 @@ if (mobileTool === "mobile-touch") {
   const surface = document.querySelector("#touch-surface");
   const activeTouches = new Map();
   const markers = document.querySelector("#touch-indicators");
-  let tapCount = 0;
+  const trail = document.querySelector("#touch-trail");
+  const showTrail = document.querySelector("#touch-keep");
+  const ink = trail.getContext("2d");
+  let completed = 0;
   let maxContacts = 0;
   let announcedMouse = false;
 
   function renderCount() {
     document.querySelector("#touch-live-count").textContent = activeTouches.size + (activeTouches.size === 1 ? " active contact" : " active contacts");
-    document.querySelector("#touch-taps").textContent = String(tapCount);
+    document.querySelector("#touch-taps").textContent = String(completed);
     document.querySelector("#touch-max").textContent = String(maxContacts);
     markers.replaceChildren(...[...activeTouches.values()].map((touch) => touch.marker));
   }
+  function clearTrail() {
+    ink?.clearRect(0, 0, trail.width, trail.height);
+  }
+  function resizeTrail() {
+    const width = surface.clientWidth;
+    const height = surface.clientHeight;
+    if (trail.width !== width || trail.height !== height) {
+      trail.width = width;
+      trail.height = height;
+    }
+  }
+  showTrail.disabled = !ink;
+  showTrail.addEventListener("change", clearTrail);
+  if (window.ResizeObserver) new ResizeObserver(resizeTrail).observe(surface);
+  else window.addEventListener("resize", resizeTrail);
+  resizeTrail();
   function place(touch, event) {
     const bounds = surface.getBoundingClientRect();
+    if (ink && showTrail.checked) {
+      // Mark individual samples. Joining them would draw across missed touches.
+      ink.fillStyle = "#397ccc";
+      ink.beginPath();
+      ink.arc(event.clientX - bounds.left - surface.clientLeft, event.clientY - bounds.top - surface.clientTop, 2, 0, 2 * Math.PI);
+      ink.fill();
+    }
     touch.marker.style.left = Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100)) + "%";
     touch.marker.style.top = Math.max(0, Math.min(100, (event.clientY - bounds.top) / bounds.height * 100)) + "%";
     if (Number.isFinite(event.pressure) && event.pressure > 0) document.querySelector("#touch-pressure").textContent = Math.round(event.pressure * 100) + "% reported";
   }
-  function end(event, countTap) {
+  function end(event, released) {
     const touch = activeTouches.get(event.pointerId);
     if (!touch) return;
-    if (countTap) tapCount += 1;
+    if (released) completed += 1;
     try { if (surface.hasPointerCapture(event.pointerId)) surface.releasePointerCapture(event.pointerId); } catch {}
     touch.marker.remove();
     activeTouches.delete(event.pointerId);
@@ -62,15 +88,17 @@ if (mobileTool === "mobile-touch") {
   document.querySelector("#touch-reset").addEventListener("click", () => {
     for (const touch of activeTouches.values()) touch.marker.remove();
     activeTouches.clear();
-    tapCount = 0;
+    completed = 0;
+    clearTrail();
     maxContacts = 0;
     document.querySelector("#touch-pressure").textContent = "Unavailable";
-    document.querySelector("#touch-status").textContent = "Counts reset. Tap the surface to start again.";
+    document.querySelector("#touch-status").textContent = "Counts and marks cleared. Tap the surface to start again.";
     renderCount();
   });
   window.addEventListener("blur", () => {
     for (const pointerId of [...activeTouches.keys()]) end({ pointerId }, false);
   });
+  window.addEventListener("pagehide", clearTrail);
 }
 
 if (mobileTool === "mobile-orientation") {

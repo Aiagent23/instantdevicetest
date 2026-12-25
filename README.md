@@ -1,4 +1,4 @@
-# Hardware Lab
+# Instant Device Test
 
 Browser-based checks for common device questions. The public website is in `public/`; serve that directory as the site root. The site uses static HTML, shared CSS and small JavaScript modules. It has no package installation, database, application server or build step.
 
@@ -26,9 +26,9 @@ The original mouse code counted ordinary clicks but ignored the next left press 
 | Interactive checks | All four browsers exercised mouse timing, scrolling, click speed, stationary movement, keyboard chords and reset, monitor pattern controls, a stopped frame sample, speaker controls, and denied camera/mic requests. Simulated controller data checked analog triggers, resting offset and disconnect cleanup. Chrome and Edge also exercised virtual camera/mic start, Stop, and cancellation of late permission results. |
 | Hands-on review | Still open: the owner's physical side buttons, rumble, audible left/right separation, actual capture devices, a screen reader session and native Safari on an Apple device. WebKit on Windows exercises the engine separately from Safari. |
 
-The test dependencies are for development only. To repeat the review with Python, install `playwright==1.65.3` and `axe-playwright-python==0.1.10` into a temporary virtual environment. Run `python -m playwright install firefox webkit`. With Chrome and Edge installed, run `python tests/browser_review.py chrome`, then replace `chrome` with `msedge`, `firefox` and `webkit`. Set the PowerShell environment variable `$env:AUDIT='1'` to include axe. The tests open their own loopback server and temporary browser profiles.
+The test dependencies are for development only. To repeat the review with Python, install `playwright==1.66.1` and `axe-playwright-python==0.1.10` into a temporary virtual environment. Run `python -m playwright install firefox webkit`. With Chrome and Edge installed, run `python tests/browser_review.py chrome`, then replace `chrome` with `msedge`, `firefox` and `webkit`. Set the PowerShell environment variable `$env:AUDIT='1'` to include axe. The tests open their own loopback server and temporary browser profiles.
 
-Without optional test packages, run `python tests/browser_review.py --links` for the dependency-free HTML link, fragment, H1 and shared-navigation check.
+Run `python tests/browser_review.py --links` without installing dependencies to check the local links, fragments, headings, label targets, navigation, symptom links, canonical URLs, sitemap, robots rules, publisher ID, seller entry and ad script placement.
 
 ### Enhancement review · December 2, 2026
 
@@ -36,7 +36,7 @@ The new pages and shared navigation were reviewed in Chromium in the local previ
 
 The mouse page now offers Standard / Office, Gaming, Vertical / Ergonomic and Trackball modes without clearing counts. Gaming mode adds observed movement cadence, click gaps, a configurable short-gap flag, rolling primary CPS and extra-button reporting. These are browser event measurements; they cannot confirm hardware polling rate, DPI, lift-off distance or switch failure. The side-button lock cancels Back/Forward events only while the pointer is over the test pad. It intentionally does not create `pushState` entries: History API entries cannot be removed cleanly, and a `popstate` loop can trap normal Back navigation without stopping browser or OS gestures that never reach page code.
 
-This manual pass does not extend the four-engine or axe results above to the enhancement routes. Camera/microphone capture, orientation sensors, vibration and physical multi-touch were not started on the owner's hardware. The current Python installation has neither Playwright nor axe-playwright-python installed, so the expanded automated suite could not be rerun in this session. The new suite now includes those routes and interaction checks for a future repeatable review.
+This manual pass does not extend the four-engine or axe results above to the enhancement routes. Camera/microphone capture, orientation sensors, vibration and physical multi-touch were not started on the owner's hardware. The December 2 enhancement review did not include a rerun of the automated browser suite.
 
 The keyboard page offers Full-size / Office, Gaming / Mechanical, Tenkeyless, Compact 60%, Ergonomic / Split,
 Laptop / Low-profile and Mac profiles. Profiles update the visual reference and guidance without resetting a run;
@@ -44,6 +44,13 @@ TKL and Compact hide the number pad, Gaming highlights common control keys, and 
 These profiles do not claim to identify hardware or measure switch, polling or rollover specifications.
 
 The Dictaphone offers **Download original** and **Prepare MP3** after recording. MP3 export converts the voice note to mono on the visitor's device and keeps the original available. The encoder loads only when requested. Versioned audio libraries, source and license information are listed in `public/assets/vendor/NOTICES.txt`.
+
+### Local review · December 25, 2026
+
+- Chrome 157 and Edge 158 passed the local browser suite. It exercised per-key counts and repeat handling, timed click comparisons, clearing touch marks, issue-specific guide exports, and virtual camera and microphone controls. The tests used isolated profiles and blocked the Google ad script.
+- The Chrome axe scan covered 22 HTML files in light and dark themes at 1280 CSS pixels. A separate check opened the symptom picker, all 16 guides, About and Privacy at 320 CSS pixels in both themes. These automated checks found no violations in the tested WCAG 2.0 and 2.1 A/AA rules or horizontal overflow. They do not establish full accessibility.
+- A separate simulated movement test verified a median of 100.0 Hz and a range of 62.5 to 125.0 Hz for three runs, then checked the rolling window, cancellation and clearing. These values describe simulated timestamps only.
+- Physical hardware, native Safari, screen readers, inbox delivery, account settings, real ads, consent messages and visitor interest remain unverified in this review.
 
 ## Local preview on Windows
 
@@ -72,21 +79,22 @@ Invoke-WebRequest http://127.0.0.1:8000 -UseBasicParsing
 - `/about/`, `/contact/`, `/privacy/`, `/terms/`
 - `/404.html` not-found page
 
-## Release items still needing owner details
+## Production setup
 
 - **Domain and hosting:** the production URL is `https://instantdevicetest.com/` on Cloudflare Pages. Canonical URLs, `public/sitemap.xml` and `public/robots.txt` use this origin.
-- **Contact email:** `support@instantdevicetest.com` is the public support address. Cloudflare Email Routing forwards it to the verified `instantdevicetest@gmail.com` destination.
+- **Contact email:** `support@instantdevicetest.com` is the public support address. The documented Cloudflare Email Routing destination is `instantdevicetest@gmail.com`. Confirm delivery before relying on that route.
 - **Terms and Privacy:** review visitor-facing copy when site practices change.
 - **Production review:** confirm HTTPS, direct routes, the 404 response and access for search crawlers on the chosen host. Finish the hands-on checks above.
 
-The working public name is **Hardware Lab**. The code has no analytics, ad scripts, commercial links or empty ad boxes. If any are added later, update the privacy information and add required disclosures before activation. Finish the contact and production checks before requesting AdSense review. AdSense review and approval are Google's decision, and no revenue level is guaranteed.
+The local site uses the account verification meta tag on all 21 index pages. Only the homepage requests the Google AdSense script. The 404 page is marked noindex and contains neither. No manually placed ad units are included. This limits potential Auto ads to the homepage in this version. Changing that choice requires a new placement and privacy review.
 
 ## Google AdSense preparation
 
-1. Verify the public contact address and production routes, HTTPS, robots.txt and sitemap at the live domain. The seven labs now include examples of how to interpret results, repeat a measurement and compare devices. [Google’s page-readiness guidance](https://support.google.com/adsense/answer/7299563)
-2. Add the public site in AdSense. Use the verification meta tag from your own account if available, publish it, verify ownership and request review. Google makes the approval decision. Add the account-provided seller record at the domain root as `/ads.txt` when available. [Site verification](https://support.google.com/adsense/answer/12169212) · [Ads.txt guide](https://support.google.com/adsense/answer/12171612)
-3. Before serving ads, update Privacy with the actual providers, cookies, data use and choices. Configure the appropriate consent flow, including a Google-certified CMP for personalized advertising in the EEA, UK and Switzerland. Check consent and withdrawal on the deployed site. [Google Publisher Policies](https://support.google.com/adsense/answer/10502938) · [Google’s CMP requirements](https://support.google.com/adsense/answer/13554116)
-4. Keep the click-speed pad, button diagrams, keyboard capture, device controls, guide navigation, camera preview and recording download clear of advertising. Start with manually reviewed placements in substantive reading content, away from active testing. Review mobile layout before enabling any automatic formats; Google cautions against ad placements that can be confused with navigation, controls or downloads. [Ad placement policies](https://support.google.com/adsense/answer/1346295)
+1. The December 25 HTTPS check found 200 responses for all 21 sitemap URLs. The live ads.txt, robots.txt and sitemap matched the local files. The older deployment lacked the new guides and still requested AdSense on all 21 pages and a missing URL that returned 404. After deployment verify the symptom links on `/#problems`, all 16 guides, the tool controls, the privacy notice and the ad-free 404 response. [Google’s page-readiness guidance](https://support.google.com/adsense/answer/7299563)
+2. Confirm the site in AdSense belongs to publisher `pub-8821568138584703`. The verification tag and homepage script use the matching `ca-pub-` identifier. Compare the root `/ads.txt` with the seller line in the account. [Site verification](https://support.google.com/adsense/answer/7584263) · [Ads.txt guide](https://support.google.com/adsense/answer/12171612)
+3. Verify that Privacy matches the providers, cookies, data use and choices active in the AdSense account. Where third-party ad serving is enabled, identify and link the applicable vendors per [Google’s disclosure guidance](https://support.google.com/adsense/answer/1348695). The directory link alone does not identify the account’s actual providers. Configure the appropriate consent flow, including a Google-certified CMP integrated with the IAB TCF for personalized advertising in the EEA, UK and Switzerland. Check consent and withdrawal on the deployed site. [Google Publisher Policies](https://support.google.com/adsense/answer/10502938) · [Google’s CMP requirements](https://support.google.com/adsense/answer/13554116)
+4. Preview the homepage on phones and desktop in AdSense. Check that ads cannot be mistaken for test links or guide controls. Keep tool pages, recording downloads and the 404 page free of ad scripts. [Ad placement policies](https://support.google.com/adsense/answer/1346295)
+5. Check the deployed site and consent behavior before selecting Request review in AdSense. Use actual site data to assess audience interest. Google makes the approval decision.
 
 **Planning for $50–$500 per month.** Google defines page RPM as estimated earnings per 1,000 pageviews. At an illustrative $5 page RPM, the target requires 10,000–100,000 monthly pageviews. At $2 it takes 25,000–250,000. These are scenarios, not a traffic or income forecast. Use actual page RPM and eligible pageviews once ads are running. [Google’s page RPM formula](https://support.google.com/adsense/answer/112032)
 
